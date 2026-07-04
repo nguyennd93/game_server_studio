@@ -1,32 +1,30 @@
 <p align="center">
-  <h1 align="center">Claude Code Game Studios</h1>
+  <h1 align="center">Game Server Studio</h1>
   <p align="center">
-    Turn a single Claude Code session into a full game development studio.
+    Turn a single Claude Code session into a full game-server backend studio.
     <br />
-    49 agents. 73 skills. One coordinated AI team.
+    10 agents. 61 skills. One coordinated AI team. Node.js / TypeScript, server-side only.
   </p>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href=".claude/agents"><img src="https://img.shields.io/badge/agents-49-blueviolet" alt="49 Agents"></a>
-  <a href=".claude/skills"><img src="https://img.shields.io/badge/skills-73-green" alt="73 Skills"></a>
+  <a href=".claude/agents"><img src="https://img.shields.io/badge/agents-10-blueviolet" alt="10 Agents"></a>
+  <a href=".claude/skills"><img src="https://img.shields.io/badge/skills-61-green" alt="61 Skills"></a>
   <a href=".claude/hooks"><img src="https://img.shields.io/badge/hooks-12-orange" alt="12 Hooks"></a>
   <a href=".claude/rules"><img src="https://img.shields.io/badge/rules-11-red" alt="11 Rules"></a>
   <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Built for Claude Code"></a>
-  <a href="https://www.buymeacoffee.com/donchitos3"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20this%20project-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
-  <a href="https://github.com/sponsors/Donchitos"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Support%20this%20project-ea4aaa?logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
 </p>
 
 ---
 
 ## Why This Exists
 
-Building a game solo with AI is powerful — but a single chat session has no structure. No one stops you from hardcoding magic numbers, skipping design docs, or writing spaghetti code. There's no QA pass, no design review, no one asking "does this actually fit the game's vision?"
+Building an authoritative game server solo with AI is powerful — but a single chat session has no structure. No one stops you from hardcoding tuning values, skipping design docs, trusting client input, or blocking the event loop. There's no QA pass, no design review, no one asking "is this server-authoritative and does it scale?"
 
-**Claude Code Game Studios** solves this by giving your AI session the structure of a real studio. Instead of one general-purpose assistant, you get 49 specialized agents organized into a studio hierarchy — directors who guard the vision, department leads who own their domains, and specialists who do the hands-on work. Each agent has defined responsibilities, escalation paths, and quality gates.
+**Game Server Studio** gives your AI session the structure of a real backend studio. Instead of one general-purpose assistant, you get 10 specialized agents organized into a hierarchy — a technical director who guards the architecture, department leads who own their domains, and specialists (runtime, persistence, API) who do the hands-on work. Each agent has defined responsibilities, escalation paths, and quality gates.
 
-The result: you still make every decision, but now you have a team that asks the right questions, catches mistakes early, and keeps your project organized from first brainstorm to launch.
+The result: you still make every decision, but now you have a team that asks the right questions, catches mistakes early, and keeps your server project organized from first design to deployment.
 
 ---
 
@@ -42,8 +40,6 @@ The result: you still make every decision, but now you have a team that asks the
 - [Design Philosophy](#design-philosophy)
 - [Customization](#customization)
 - [Platform Support](#platform-support)
-- [Community](#community)
-- [Supporting This Project](#supporting-this-project)
 - [License](#license)
 
 ---
@@ -52,61 +48,57 @@ The result: you still make every decision, but now you have a team that asks the
 
 | Category | Count | Description |
 |----------|-------|-------------|
-| **Agents** | 49 | Specialized subagents across design, programming, art, audio, narrative, QA, and production |
-| **Skills** | 73 | Slash commands for every workflow phase (`/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, etc.) |
-| **Hooks** | 12 | Automated validation on commits, pushes, asset changes, session lifecycle, agent audit trail, and gap detection |
-| **Rules** | 11 | Path-scoped coding standards enforced when editing gameplay, engine, AI, UI, network code, and more |
-| **Templates** | 41 | Document templates for GDDs, UX specs, ADRs, sprint plans, HUD design, accessibility, and more |
+| **Agents** | 10 | Specialized subagents across server design, backend programming, infra/DevOps, security, and QA |
+| **Skills** | 61 | Slash commands for every workflow phase (`/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, etc.) |
+| **Hooks** | 12 | Automated validation on commits, pushes, config changes, session lifecycle, agent audit trail, and gap detection |
+| **Rules** | 11 | Path-scoped coding standards enforced when editing game logic, core runtime, AI, network, and API code |
+| **Templates** | 30 | Document templates for GDDs (server systems), ADRs, sprint plans, economy models, test plans, and more |
 
 ## Studio Hierarchy
 
-Agents are organized into three tiers, matching how real studios operate:
+A deliberately **lightweight, 10-agent** roster matching a senior-developer workflow:
 
 ```
-Tier 1 — Directors (Opus)
-  creative-director    technical-director    producer
+Tier 1 — Leadership (Opus)
+  technical-director        (architecture, infra, AWS, coordination)
 
-Tier 2 — Department Leads (Sonnet)
-  game-designer        lead-programmer       art-director
-  audio-director       narrative-director    qa-lead
-  release-manager      localization-lead
+Tier 2 — Leads (Sonnet)
+  game-designer             lead-programmer
 
-Tier 3 — Specialists (Sonnet/Haiku)
-  gameplay-programmer  engine-programmer     ai-programmer
-  network-programmer   tools-programmer      ui-programmer
-  systems-designer     level-designer        economy-designer
-  technical-artist     sound-designer        writer
-  world-builder        ux-designer           prototyper
-  performance-analyst  devops-engineer       analytics-engineer
-  security-engineer    qa-tester             accessibility-specialist
-  live-ops-designer    community-manager
+Tier 3 — Backend Specialists (Sonnet)
+  nodejs-specialist         api-specialist
+  database-specialist       gameplay-programmer
+
+Ops · Security · QA
+  devops-engineer           security-engineer          qa-tester
 ```
 
-### Engine Specialists
+### What each agent owns
 
-The template includes agent sets for all three major engines. Use the set that matches your project:
+| Agent | Owns |
+|-------|------|
+| `technical-director` | Architecture & infra decisions (DB, controllers, API, AWS), stack choices, scaling |
+| `game-designer` | Server rules/systems/economy/progression; feature intake from design |
+| `lead-programmer` | Task/story breakdown, module & API design, code review |
+| `nodejs-specialist` | Node/TS runtime, event loop, async/concurrency, type safety, core services |
+| `api-specialist` | REST/gRPC controllers, auth/sessions, validation, rate limiting |
+| `database-specialist` | Postgres/Redis modelling, caching, transactions, migrations |
+| `gameplay-programmer` | Server-authoritative game logic and rules resolution |
+| `devops-engineer` | CI/CD, containers, AWS/cloud infra, deployment, rollback |
+| `security-engineer` | Auth/session security, validation, data privacy, anti-cheat |
+| `qa-tester` | Unit/integration tests, bug reports, acceptance-criteria verification |
 
-| Engine | Lead Agent | Sub-Specialists |
-|--------|-----------|-----------------|
-| **Godot 4** | `godot-specialist` | GDScript, Shaders, GDExtension |
-| **Unity** | `unity-specialist` | DOTS/ECS, Shaders/VFX, Addressables, UI Toolkit |
-| **Unreal Engine 5** | `unreal-specialist` | GAS, Blueprints, Replication, UMG/CommonUI |
+Pin the exact stack (API framework, datastore, ORM, validation lib) with `/setup-engine`.
 
 ## Slash Commands
 
-Type `/` in Claude Code to access all 73 skills:
+Type `/` in Claude Code to access all 61 skills:
 
 **Onboarding & Navigation**
 `/start` `/help` `/project-stage-detect` `/setup-engine` `/adopt`
 
-**Game Design**
+**Server Game Design**
 `/brainstorm` `/map-systems` `/design-system` `/quick-design` `/review-all-gdds` `/propagate-design-change`
-
-**Art & Assets**
-`/art-bible` `/asset-spec` `/asset-audit`
-
-**UX & Interface Design**
-`/ux-design` `/ux-review`
 
 **Architecture**
 `/create-architecture` `/architecture-decision` `/architecture-review` `/create-control-manifest`
@@ -121,16 +113,16 @@ Type `/` in Claude Code to access all 73 skills:
 `/qa-plan` `/smoke-check` `/soak-test` `/regression-suite` `/test-setup` `/test-helpers` `/test-evidence-review` `/test-flakiness` `/skill-test` `/skill-improve`
 
 **Production**
-`/milestone-review` `/retrospective` `/bug-report` `/bug-triage` `/reverse-document` `/playtest-report`
+`/milestone-review` `/retrospective` `/bug-report` `/bug-triage` `/reverse-document`
 
 **Release**
 `/release-checklist` `/launch-checklist` `/changelog` `/patch-notes` `/hotfix` `/day-one-patch`
 
-**Creative & Content**
-`/prototype` `/onboard` `/localize`
+**Prototyping & Onboarding**
+`/prototype` `/vertical-slice` `/onboard`
 
 **Team Orchestration** (coordinate multiple agents on a single feature)
-`/team-combat` `/team-narrative` `/team-ui` `/team-release` `/team-polish` `/team-audio` `/team-level` `/team-live-ops` `/team-qa`
+`/team-release` `/team-polish` `/team-live-ops` `/team-qa`
 
 ## Getting Started
 
@@ -138,36 +130,30 @@ Type `/` in Claude Code to access all 73 skills:
 
 - [Git](https://git-scm.com/)
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (`npm install -g @anthropic-ai/claude-code`)
+- [Node.js 24 LTS](https://nodejs.org/) and your package manager of choice
 - **Recommended**: [jq](https://jqlang.github.io/jq/) (for hook validation) and Python 3 (for JSON validation)
 
 All hooks fail gracefully if optional tools are missing — nothing breaks, you just lose validation.
 
 ### Setup
 
-1. **Clone or use as template**:
-   ```bash
-   git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game
-   cd my-game
-   ```
-
-2. **Open Claude Code** and start a session:
+1. **Clone or use as template**, then open Claude Code:
    ```bash
    claude
    ```
 
-3. **Run `/start`** — the system asks where you are (no idea, vague concept,
-   clear design, existing work) and guides you to the right workflow. No assumptions.
+2. **Run `/start`** — the system asks where you are (no idea, vague concept,
+   clear design, existing work) and guides you to the right workflow.
 
-   Or jump directly to a specific skill if you already know what you need:
-   - `/brainstorm` — explore game ideas from scratch
-   - `/setup-engine godot 4.6` — configure your engine if you already know
+   Or jump directly to a specific skill:
+   - `/setup-engine` — confirm the Node.js runtime and pin your server stack
+   - `/brainstorm` — explore server game-system ideas from scratch
    - `/project-stage-detect` — analyze an existing project
 
 ## Upgrading
 
 Already using an older version of this template? See [UPGRADING.md](UPGRADING.md)
-for step-by-step migration instructions, a breakdown of what changed between
-versions, and which files are safe to overwrite vs. which need a manual merge.
+for migration instructions and which files are safe to overwrite vs. merge.
 
 ## Project Structure
 
@@ -175,20 +161,20 @@ versions, and which files are safe to overwrite vs. which need a manual merge.
 CLAUDE.md                           # Master configuration
 .claude/
   settings.json                     # Hooks, permissions, safety rules
-  agents/                           # 49 agent definitions (markdown + YAML frontmatter)
-  skills/                           # 73 slash commands (subdirectory per skill)
+  agents/                           # 10 agent definitions (markdown + YAML frontmatter)
+  skills/                           # 61 slash commands (subdirectory per skill)
   hooks/                            # 12 hook scripts (bash, cross-platform)
   rules/                            # 11 path-scoped coding standards
   statusline.sh                     # Status line script (context%, model, stage, epic breadcrumb)
   docs/
-    workflow-catalog.yaml           # 7-phase pipeline definition (read by /help)
-    templates/                      # 41 document templates
-src/                                # Game source code
-assets/                             # Art, audio, VFX, shaders, data files
-design/                             # GDDs, narrative docs, level designs
-docs/                               # Technical documentation and ADRs
-tests/                              # Test suites (unit, integration, performance, playtest)
-tools/                              # Build and pipeline tools
+    workflow-catalog.yaml           # Pipeline definition (read by /help)
+    templates/                      # 30 document templates
+src/                                # Server source (core, net, api, game, ai, matchmaking, persistence)
+config/                             # Data-driven config (balance, tuning, feature flags)
+design/                             # GDDs for server game systems, economy, balance
+docs/                               # Technical documentation, ADRs, runtime reference
+tests/                              # Test suites (unit, integration, load, soak)
+tools/                              # Build, CI, and ops tooling
 prototypes/                         # Throwaway prototypes (isolated from src/)
 production/                         # Sprint plans, milestones, release tracking
 ```
@@ -200,9 +186,9 @@ production/                         # Sprint plans, milestones, release tracking
 Agents follow a structured delegation model:
 
 1. **Vertical delegation** — directors delegate to leads, leads delegate to specialists
-2. **Horizontal consultation** — same-tier agents can consult each other but can't make binding cross-domain decisions
-3. **Conflict resolution** — disagreements escalate up to the shared parent (`creative-director` for design, `technical-director` for technical)
-4. **Change propagation** — cross-department changes are coordinated by `producer`
+2. **Horizontal consultation** — same-tier agents consult each other but can't make binding cross-domain decisions
+3. **Conflict resolution** — disagreements escalate to the shared parent (`game-designer` for design, `technical-director` for technical)
+4. **Change propagation** — cross-domain changes are coordinated by `producer`
 5. **Domain boundaries** — agents don't modify files outside their domain without explicit delegation
 
 ### Collaborative, Not Autonomous
@@ -225,7 +211,7 @@ You stay in control. The agents provide structure and expertise, not autonomy.
 |------|---------|--------------|
 | `validate-commit.sh` | PreToolUse (Bash) | Checks for hardcoded values, TODO format, JSON validity, design doc sections — exits early if the command is not `git commit` |
 | `validate-push.sh` | PreToolUse (Bash) | Warns on pushes to protected branches — exits early if the command is not `git push` |
-| `validate-assets.sh` | PostToolUse (Write/Edit) | Validates naming conventions and JSON structure — exits early if the file is not in `assets/` |
+| `validate-assets.sh` | PostToolUse (Write/Edit) | Validates naming conventions and JSON structure — exits early if the file is not in `config/` |
 | `session-start.sh` | Session open | Shows current branch and recent commits for orientation |
 | `detect-gaps.sh` | Session open | Detects fresh projects (suggests `/start`) and missing design docs when code or prototypes exist |
 | `pre-compact.sh` | Before compaction | Preserves session progress notes |
@@ -236,8 +222,6 @@ You stay in control. The agents provide structure and expertise, not autonomy.
 | `log-agent-stop.sh` | Agent stops | Audit trail stop — completes subagent record |
 | `validate-skill-change.sh` | PostToolUse (Write/Edit) | Advises running `/skill-test` after any `.claude/skills/` change |
 
-> **Note**: `validate-commit.sh`, `validate-assets.sh`, and `validate-skill-change.sh` fire on every Bash/Write tool call and exit immediately (exit 0) when the command or file path is not relevant. This is normal hook behavior — not a performance concern.
-
 **Permission rules** in `settings.json` auto-allow safe operations (git status, test runs) and block dangerous ones (force push, `rm -rf`, reading `.env` files).
 
 ### Path-Scoped Rules
@@ -246,24 +230,23 @@ Coding standards are automatically enforced based on file location:
 
 | Path | Enforces |
 |------|----------|
-| `src/gameplay/**` | Data-driven values, delta time usage, no UI references |
-| `src/core/**` | Zero allocations in hot paths, thread safety, API stability |
+| `src/game/**` | Data-driven values, server-authoritative logic, no client assumptions |
+| `src/core/**` | Non-blocking event loop, bounded resources, API stability |
 | `src/ai/**` | Performance budgets, debuggability, data-driven parameters |
-| `src/networking/**` | Server-authoritative, versioned messages, security |
-| `src/ui/**` | No game state ownership, localization-ready, accessibility |
+| `src/net/**` | Server-authoritative, versioned messages, backpressure, security |
+| `src/api/**` | Input validation, auth on every endpoint, idempotency, rate limits |
 | `design/gdd/**` | Required 8 sections, formula format, edge cases |
 | `tests/**` | Test naming, coverage requirements, fixture patterns |
 | `prototypes/**` | Relaxed standards, README required, hypothesis documented |
 
 ## Design Philosophy
 
-This template is grounded in professional game development practices:
+This template is grounded in professional practices:
 
-- **MDA Framework** — Mechanics, Dynamics, Aesthetics analysis for game design
-- **Self-Determination Theory** — Autonomy, Competence, Relatedness for player motivation
-- **Flow State Design** — Challenge-skill balance for player engagement
-- **Bartle Player Types** — Audience targeting and validation
-- **Verification-Driven Development** — Tests first, then implementation
+- **Server-authoritative by default** — never trust the client for consequential state
+- **Data-driven tuning** — gameplay/economy values live in `config/`, never hardcoded
+- **Verification-Driven Development** — tests first, then implementation; load/soak before release
+- **MDA & systems thinking** — Mechanics, Dynamics, Aesthetics for the game systems the server enforces
 
 ## Customization
 
@@ -272,41 +255,29 @@ This is a **template**, not a locked framework. Everything is meant to be custom
 - **Add/remove agents** — delete agent files you don't need, add new ones for your domains
 - **Edit agent prompts** — tune agent behavior, add project-specific knowledge
 - **Modify skills** — adjust workflows to match your team's process
-- **Add rules** — create new path-scoped rules for your project's directory structure
+- **Add rules** — create new path-scoped rules for your directory structure
 - **Tune hooks** — adjust validation strictness, add new checks
-- **Pick your engine** — use the Godot, Unity, or Unreal agent set (or none)
-- **Set review intensity** — `full` (all director gates), `lean` (phase gates only), or `solo` (none). Set during `/start` or edit `production/review-mode.txt`. Override per-run with `--review solo` on any skill.
+- **Pin your stack** — pick transport, API framework, datastore, and ORM via `/setup-engine`
+- **Set review intensity** — `full` (all gates), `lean` (phase gates only), or `solo` (none). Set during `/start` or edit `production/review-mode.txt`.
 
 ## Platform Support
 
-Primary development and testing on **Windows 10** with Git Bash. All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include fallbacks for missing tools, so they should run on macOS and Linux. The `notify.sh` hook uses PowerShell for Windows toast notifications and is a no-op elsewhere — desktop notifications on macOS/Linux are not yet wired. Cross-platform testing is ongoing; please file issues for any platform-specific breakage.
+All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include fallbacks for missing tools, so they run on macOS, Linux, and Windows (Git Bash). The `notify.sh` hook uses PowerShell for Windows toast notifications and is a no-op elsewhere.
 
-## Community
+## Credits & Attribution
 
-- **Discussions** — [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions) for questions, ideas, and showcasing what you've built
-- **Issues** — [Bug reports and feature requests](https://github.com/Donchitos/Claude-Code-Game-Studios/issues)
+**Game Server Studio is a customized fork**, not an original work. It is derived from
+**[Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios)**
+by **Donchitos** (MIT License) — all credit for the original agent-studio architecture
+belongs to them.
 
----
-
-## Supporting This Project
-
-Claude Code Game Studios is free and open source. If it saves you time or helps you ship your game, consider supporting continued development:
-
-<p>
-  <a href="https://www.buymeacoffee.com/donchitos3"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee"></a>
-  &nbsp;
-  <a href="https://github.com/sponsors/Donchitos"><img src="https://img.shields.io/badge/GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
-</p>
-
-- **[Buy Me a Coffee](https://www.buymeacoffee.com/donchitos3)** — one-time support
-- **[GitHub Sponsors](https://github.com/sponsors/Donchitos)** — recurring support through GitHub
-
-Sponsorships help fund time spent maintaining skills, adding new agents, keeping up with Claude Code and engine API changes, and responding to community issues.
-
----
-
-*Built for Claude Code. Maintained and extended — contributions welcome via [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions).*
+I stripped the upstream client game-dev template (Godot/Unity/Unreal, art/audio/UI/
+narrative departments) down to a **lightweight, server-side-only** setup for my own
+case: a Node.js/TypeScript game-server backend with a 10-agent roster and a
+senior-developer feature loop. See **[ATTRIBUTION.md](ATTRIBUTION.md)** for the full
+list of changes and rationale.
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT License — see [LICENSE](LICENSE), which retains the original author's copyright
+as required. Both the original work and this fork are MIT-licensed.

@@ -3,7 +3,7 @@
 ## Document Status
 - **Version**: 1.0
 - **Last Updated**: [Date]
-- **Approved By**: creative-director
+- **Approved By**: game-designer
 - **Status**: [Draft / Under Review / Approved]
 
 ---
@@ -11,8 +11,8 @@
 ## What Are Game Pillars?
 
 Pillars are the 3-5 non-negotiable principles that define this game's identity.
-Every design, art, audio, narrative, and technical decision must serve at least
-one pillar. If a feature doesn't serve a pillar, it doesn't belong in the game.
+Every design, systems, and technical decision must serve at least one pillar. If a
+feature doesn't serve a pillar, it doesn't belong in the game.
 
 **Why pillars matter**: In a typical development cycle, the team makes thousands
 of small creative decisions. Pillars ensure all those decisions push in the same
@@ -26,9 +26,9 @@ A good pillar is:
   aggression" is — it makes a testable claim about design choices.
 - **Constraining**: If a pillar never forces you to say no to something, it's
   too vague. Good pillars eliminate options.
-- **Cross-departmental**: A pillar that only constrains game design but says
-  nothing about art, audio, or narrative is incomplete. Real pillars shape
-  every discipline.
+- **Cross-cutting**: A pillar that only constrains one system but says nothing
+  about the rest of the server (rules, economy, networking, persistence) is
+  incomplete. Real pillars shape every discipline.
 - **Memorable**: The team should be able to recite the pillars from memory.
   If they can't, the pillars are too numerous or too complex.
 
@@ -104,12 +104,12 @@ between X and Y, this pillar says we choose __."]
 
 #### What This Means for Each Department
 
-| Department | This Pillar Says... | Example |
+| Discipline | This Pillar Says... | Example |
 | ---- | ---- | ---- |
-| **Game Design** | [How this constrains and inspires mechanics] | [Concrete example] |
-| **Art** | [How this constrains and inspires visuals] | [Concrete example] |
-| **Audio** | [How this constrains and inspires sound/music] | [Concrete example] |
-| **Narrative** | [How this constrains and inspires story/writing] | [Concrete example] |
+| **Game Design** | [How this constrains and inspires mechanics/rules] | [Concrete example] |
+| **Systems / Economy** | [How this constrains progression, balance, and economy] | [Concrete example] |
+| **Networking / Realtime** | [How this constrains authority, latency, and replication] | [Concrete example] |
+| **Live-Ops** | [How this constrains events, retention, and operations] | [Concrete example] |
 | **Engineering** | [Technical implications and priorities] | [Concrete example] |
 
 #### Serving This Pillar
@@ -132,12 +132,12 @@ between X and Y, this pillar says we choose __."]
 
 #### What This Means for Each Department
 
-| Department | This Pillar Says... | Example |
+| Discipline | This Pillar Says... | Example |
 | ---- | ---- | ---- |
 | **Game Design** | [Constraint/inspiration] | [Example] |
-| **Art** | [Constraint/inspiration] | [Example] |
-| **Audio** | [Constraint/inspiration] | [Example] |
-| **Narrative** | [Constraint/inspiration] | [Example] |
+| **Systems / Economy** | [Constraint/inspiration] | [Example] |
+| **Networking / Realtime** | [Constraint/inspiration] | [Example] |
+| **Live-Ops** | [Constraint/inspiration] | [Example] |
 | **Engineering** | [Constraint/inspiration] | [Example] |
 
 #### Serving This Pillar
@@ -160,12 +160,12 @@ between X and Y, this pillar says we choose __."]
 
 #### What This Means for Each Department
 
-| Department | This Pillar Says... | Example |
+| Discipline | This Pillar Says... | Example |
 | ---- | ---- | ---- |
 | **Game Design** | [Constraint/inspiration] | [Example] |
-| **Art** | [Constraint/inspiration] | [Example] |
-| **Audio** | [Constraint/inspiration] | [Example] |
-| **Narrative** | [Constraint/inspiration] | [Example] |
+| **Systems / Economy** | [Constraint/inspiration] | [Example] |
+| **Networking / Realtime** | [Constraint/inspiration] | [Example] |
+| **Live-Ops** | [Constraint/inspiration] | [Example] |
 | **Engineering** | [Constraint/inspiration] | [Example] |
 
 #### Serving This Pillar
@@ -223,7 +223,8 @@ reflects which aspects of the experience are most essential to the core fantasy.
 4. If not, the higher-priority pillar wins
 5. Document the decision and rationale in the relevant design document
 6. If the conflict is fundamental (two pillars are irreconcilable), escalate to
-   the creative-director to consider revising the pillars themselves
+   the game-designer (with technical-director for technical trade-offs) to consider
+   revising the pillars themselves
 
 ---
 
@@ -287,7 +288,7 @@ Before finalizing the pillars, verify:
 - [ ] **Count**: 3-5 pillars (no more, no fewer)
 - [ ] **Falsifiable**: Each pillar makes a claim that could be wrong
 - [ ] **Constraining**: Each pillar forces saying "no" to some plausible ideas
-- [ ] **Cross-departmental**: Each pillar has implications for design, art, audio, narrative, AND engineering
+- [ ] **Cross-cutting**: Each pillar has implications for design, systems/economy, networking, live-ops, AND engineering
 - [ ] **Design-tested**: Each pillar has a concrete design test that resolves a real decision
 - [ ] **Anti-pillars defined**: At least 3 explicit "this game is NOT" statements
 - [ ] **Priority-ranked**: Clear order for resolving conflicts between pillars
@@ -300,14 +301,14 @@ Before finalizing the pillars, verify:
 
 ## Next Steps
 
-- [ ] Get pillar approval from creative-director
-- [ ] Distribute to all department leads for sign-off
+- [ ] Get pillar approval from game-designer
+- [ ] Distribute to all discipline leads for sign-off
 - [ ] Create design tests for each pillar using real upcoming decisions
 - [ ] Schedule first pillar review (after 2 weeks of development)
 - [ ] Add pillars to the game-concept document and pitch document
 
 ---
 
-*This document is the creative north star. It lives in `design/gdd/game-pillars.md`
-and is referenced by every design, art, audio, and narrative document in the project.
+*This document is the design north star. It lives in `design/gdd/game-pillars.md`
+and is referenced by every design, systems, and technical document in the project.
 Review quarterly or after major milestone pivots.*

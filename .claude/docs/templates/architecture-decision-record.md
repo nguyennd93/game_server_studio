@@ -11,7 +11,7 @@
 ## Last Verified
 
 [YYYY-MM-DD — when this ADR was last confirmed accurate against the current
-engine version and design. Update this date when you re-read and confirm it
+runtime version and design. Update this date when you re-read and confirm it
 is still correct, even if nothing changed.]
 
 ## Decision Makers
@@ -25,19 +25,19 @@ tiered context loading — a skill scanning 20 ADRs uses this to decide whether
 to read the full decision. Be specific: name the system, the problem, and the
 chosen approach.]
 
-## Engine Compatibility
+## Runtime Compatibility
 
 | Field | Value |
 |-------|-------|
-| **Engine** | [e.g. Godot 4.6 / Unity 6 / Unreal Engine 5.4] |
-| **Domain** | [Physics / Rendering / UI / Audio / Navigation / Animation / Networking / Core / Input / Scripting] |
+| **Runtime** | [e.g. Node.js 24 LTS + TypeScript strict] |
+| **Domain** | [Networking / Persistence / Realtime / API / Auth / Core / Concurrency / Serialization / Tooling] |
 | **Knowledge Risk** | [LOW — in training data / MEDIUM — near cutoff, verify / HIGH — post-cutoff, must verify] |
-| **References Consulted** | [e.g. `docs/engine-reference/godot/modules/physics.md`, `breaking-changes.md`] |
-| **Post-Cutoff APIs Used** | [Specific APIs from post-cutoff engine versions this decision depends on, or "None"] |
-| **Verification Required** | [Concrete behaviours to test against the target engine version before shipping, or "None"] |
+| **References Consulted** | [e.g. `docs/engine-reference/nodejs/VERSION.md`, library API notes] |
+| **Post-Cutoff APIs Used** | [Specific runtime/library APIs beyond the LLM training cutoff this decision depends on, or "None"] |
+| **Verification Required** | [Concrete behaviours to test against the target runtime/library version before shipping, or "None"] |
 
 > **Note**: If Knowledge Risk is MEDIUM or HIGH, this ADR must be re-validated if the
-> project upgrades engine versions. Flag it as "Superseded" and write a new ADR.
+> project upgrades the runtime or a core dependency. Flag it as "Superseded" and write a new ADR.
 
 ## ADR Dependencies
 

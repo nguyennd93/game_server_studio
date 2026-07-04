@@ -15,8 +15,8 @@
 perspective, not the technical perspective.]
 
 - **Players affected**: [estimated count or percentage]
-- **Platforms affected**: [PC / Console / Mobile / All]
-- **Regions affected**: [All / specific regions]
+- **Services affected**: [game servers / matchmaking / persistence / API / All]
+- **Regions/shards affected**: [All / specific regions or shards]
 - **Revenue impact**: [estimated if applicable]
 
 ---
@@ -127,7 +127,7 @@ prevent this? This is more important than the technical cause.]
 - [ ] Technical Director — Root cause accurate, prevention plan sufficient
 - [ ] QA Lead — Test coverage gaps addressed
 - [ ] Producer — Timeline and communication reviewed
-- [ ] Community Manager — Player communication reviewed
+- [ ] Live-Ops Designer — Player-facing status communication reviewed
 
 ---
 

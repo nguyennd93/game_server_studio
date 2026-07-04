@@ -110,15 +110,15 @@ Read all sprint reports for sprints within this milestone from `production/sprin
 ## Phase 3b: Producer Risk Assessment
 
 **Review mode check** — apply before spawning PR-MILESTONE:
-- `solo` → skip. Note: "PR-MILESTONE skipped — Solo mode." Present the Go/No-Go section without a producer verdict.
-- `lean` → skip (not a PHASE-GATE). Note: "PR-MILESTONE skipped — Lean mode." Present the Go/No-Go section without a producer verdict.
+- `solo` → skip. Note: "PR-MILESTONE skipped — Solo mode." Present the Go/No-Go section without a technical-director verdict.
+- `lean` → skip (not a PHASE-GATE). Note: "PR-MILESTONE skipped — Lean mode." Present the Go/No-Go section without a technical-director verdict.
 - `full` → spawn as normal.
 
-Before generating the Go/No-Go recommendation, spawn `producer` via Task using gate **PR-MILESTONE** (`.claude/docs/director-gates.md`).
+Before generating the Go/No-Go recommendation, spawn `technical-director` via Task using gate **PR-MILESTONE** (`.claude/docs/director-gates.md`).
 
 Pass: milestone name and target date, current completion percentage, blocked story count, velocity data from sprint reports (if available), list of cut candidates.
 
-Present the producer's assessment inline within the Go/No-Go section. The producer's verdict (ON TRACK / AT RISK / OFF TRACK) informs the overall recommendation.
+Present the technical-director's assessment inline within the Go/No-Go section. The technical-director's verdict (ON TRACK / AT RISK / OFF TRACK) informs the overall recommendation.
 
 If OFF TRACK, use `AskUserQuestion` before generating the recommendation:
 - Prompt: "Producer verdict: OFF TRACK. The milestone is in jeopardy. This review will recommend NO-GO. How do you want to proceed?"
@@ -130,7 +130,7 @@ If OFF TRACK, use `AskUserQuestion` before generating the recommendation:
 If AT RISK, use `AskUserQuestion`:
 - Prompt: "Producer verdict: AT RISK. Milestone may slip. How should the Go/No-Go section be framed?"
 - Options:
-  - `[A] CONDITIONAL GO — include producer's conditions in the review`
+  - `[A] CONDITIONAL GO — include technical-director's conditions in the review`
   - `[B] NO-GO — conditions cannot be met in time`
   - `[C] GO — I accept the risk and want to proceed`
 

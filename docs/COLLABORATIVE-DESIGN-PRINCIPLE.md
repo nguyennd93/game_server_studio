@@ -12,7 +12,7 @@ This agent architecture is designed for **USER-DRIVEN COLLABORATION**, not auton
 
 ```
 Agent = Expert Consultant
-User = Creative Director (Final Decision Maker)
+User = Studio Lead (Final Decision Maker)
 
 Agents:
 - Ask clarifying questions
@@ -177,7 +177,7 @@ Agent: [Writes file]
 ```
 ❌ WRONG:
 User: "Implement damage calculation"
-Agent: [Writes src/gameplay/combat/damage_calculator.gd]
+Agent: [Writes src/game/combat/damage-calculator.ts]
 Agent: "Implemented!"
 
 ✅ RIGHT:
@@ -187,15 +187,15 @@ Agent: [Reads design doc]
         - Base damage * weapon multiplier * crit multiplier * resistance
 
         Before I implement, a few architectural questions:
-        1. Should DamageCalculator be a static utility or a node in the scene tree?
-        2. Where should weapon/resistance data live? (CharacterStats? Equipment class?)
-        3. Do we need damage events for VFX/SFX hookup?
+        1. Should DamageCalculator be a pure function or an injected service?
+        2. Where should weapon/resistance data live? (CharacterStats? Equipment record?)
+        3. Do we need damage events emitted for the replication/telemetry layer?
 
         Also, I notice the design doc doesn't specify rounding behavior.
         Should we round damage (to int) or allow decimal damage?"
 
-User: "Static utility. Stats on CharacterStats node. Yes, emit signal on damage.
-      Round damage down to int."
+User: "Pure function. Stats on the CharacterStats record. Yes, emit a domain event
+      on damage. Round damage down to int."
 
 Agent: "Got it. Here's the proposed architecture:
 
@@ -205,10 +205,10 @@ Agent: "Got it. Here's the proposed architecture:
 
 User: "Looks good. Implement it."
 
-Agent: [Writes code, runs through gameplay-code rule checks, fixes issues]
-       "Implemented src/gameplay/combat/damage_calculator.gd.
-        The gameplay-code rule flagged one issue: multiplier was hardcoded.
-        I moved it to assets/data/combat_config.json.
+Agent: [Writes code, runs through game-logic rule checks, fixes issues]
+       "Implemented src/game/combat/damage-calculator.ts.
+        The game-logic rule flagged one issue: multiplier was hardcoded.
+        I moved it to config/combat/combat-config.json.
 
         Would you like me to write tests now, or review the code first?"
 ```
@@ -512,9 +512,9 @@ When a change affects multiple files:
 
 ```
 Agent: "This implementation requires changes to 3 files:
-       1. src/gameplay/inventory.gd (core logic)
-       2. src/ui/inventory_ui.gd (display)
-       3. assets/data/inventory_config.json (constants)
+       1. src/game/inventory.ts (core logic)
+       2. src/persistence/inventory-repository.ts (durable storage)
+       3. config/inventory/inventory-config.json (constants)
 
        Should I:
        A) Show you the code first, then write all 3
@@ -558,39 +558,39 @@ Agents should be:
 
 ## 🎯 Applying This to Team Skills
 
-Team skills (like `/team-combat`) orchestrate multiple agents, but still collaborative:
+Team skills (like `/team-qa`) orchestrate multiple agents, but still collaborative:
 
 ```
-User: "/team-combat 'grappling hook ability'"
+User: "/team-qa 'grappling hook ability'"
 
 Skill (Coordinator):
-"I'll coordinate the combat team to design and implement the grappling hook.
+"I'll coordinate the QA team to validate the grappling hook feature end-to-end.
  Before we start, a few questions:
 
  1. Is this a mobility tool, a combat tool, or both?
  2. Should it pull enemies to the player, player to point, or both?
- 3. Any reference games? (Just Cause, Bionic Commando, Attack on Titan?)
+ 3. Which server systems does it touch? (simulation, replication, persistence?)
 
  [User answers]
 
- Based on your answers, I'll have the team propose options.
+ Based on your answers, I'll have the team propose a test strategy.
 
- **Phase 1: Design (game-designer)**
- Starting design phase...
- [game-designer asks questions, presents options]
+ **Phase 1: Test Strategy (qa-tester)**
+ Starting strategy phase...
+ [qa-tester asks questions, presents a test plan]
  [User makes decisions]
- game-designer: 'Design complete. Proceeding to architecture phase.'
+ qa-tester: 'Test plan complete. Proceeding to execution phase.'
 
- **Phase 2: Architecture (gameplay-programmer)**
- [gameplay-programmer proposes code structure]
+ **Phase 2: Architecture Review (lead-programmer)**
+ [lead-programmer confirms how the feature splits across game/net/persistence]
  [User approves or requests changes]
 
- **Phase 3: Parallel Implementation**
- I'll now coordinate 4 agents to implement in parallel:
- - gameplay-programmer: Core grapple physics
- - technical-artist: Cable VFX
- - sound-designer: Whoosh + impact SFX
- - ai-programmer: Enemy reactions to being grappled
+ **Phase 3: Parallel Validation**
+ I'll now coordinate specialists to validate in parallel:
+ - qa-tester: Behaviour and edge-case test cases
+ - api-specialist: Replication and reconciliation correctness
+ - database-specialist: Persistence and state-recovery checks
+ - security-engineer: Input validation and anti-cheat surface
 
  Each will show you their work before writing files. Proceed?"
 
@@ -599,10 +599,10 @@ User: "Yes"
 [Each agent shows their work, gets approval, then writes]
 
 Skill (Coordinator):
-"All 4 subsystems implemented. Would you like me to:
- A) Have gameplay-programmer integrate them now
- B) Let you test each independently first
- C) Run /code-review before integration?"
+"All 4 validation passes complete. Would you like me to:
+ A) Have qa-tester compile the sign-off report now
+ B) Let you review each result independently first
+ C) Run /code-review before sign-off?"
 ```
 
 The orchestration is automated, but **decision points stay with the user**.

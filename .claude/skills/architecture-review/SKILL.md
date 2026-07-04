@@ -1,7 +1,7 @@
 ---
 name: architecture-review
-description: "Validates completeness and consistency of the project architecture against all GDDs. Builds a traceability matrix mapping every GDD technical requirement to ADRs, identifies coverage gaps, detects cross-ADR conflicts, verifies engine compatibility consistency across all decisions, and produces a PASS/CONCERNS/FAIL verdict. The architecture equivalent of /design-review."
-argument-hint: "[focus: full | coverage | consistency | engine | single-gdd path/to/gdd.md]"
+description: "Validates completeness and consistency of the project architecture against all GDDs. Builds a traceability matrix mapping every GDD technical requirement to ADRs, identifies coverage gaps, detects cross-ADR conflicts, verifies runtime/stack compatibility consistency across all decisions, and produces a PASS/CONCERNS/FAIL verdict. The architecture equivalent of /design-review."
+argument-hint: "[focus: full | coverage | consistency | stack | single-gdd path/to/gdd.md]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Task, AskUserQuestion
 agent: technical-director
@@ -12,14 +12,14 @@ model: opus
 
 The architecture review validates that the complete body of architectural decisions
 covers all game design requirements, is internally consistent, and correctly targets
-the project's pinned engine version. It is the quality gate between Technical Setup
+the project's pinned Node.js/library versions. It is the quality gate between Technical Setup
 and Pre-Production.
 
 **Argument modes:**
 - **No argument / `full`**: Full review — all phases
 - **`coverage`**: Traceability only — which GDD requirements have no ADR
 - **`consistency`**: Cross-ADR conflict detection only
-- **`engine`**: Engine compatibility audit only
+- **`stack`**: Runtime/stack compatibility audit only
 - **`single-gdd [path]`**: Review architecture coverage for one specific GDD
 - **`rtm`**: Requirements Traceability Matrix — extends the standard matrix
   to include story file paths and test file paths; outputs
@@ -45,7 +45,7 @@ For `single-gdd [path]` mode: use the target GDD's summary to identify which
 ADRs reference the same system (Grep ADRs for the system name), then full-read
 only those ADRs. Skip full-reading unrelated GDDs entirely.
 
-For `engine` mode: only full-read ADRs — GDDs are not needed for engine checks.
+For `stack` mode: only full-read ADRs — GDDs are not needed for stack checks.
 
 For `coverage` or `full` mode: proceed to full-read everything below.
 
@@ -61,19 +61,19 @@ Read all inputs appropriate to the mode:
 - All in-scope ADRs in `docs/architecture/` — read every file completely
 - `docs/architecture/architecture.md` if it exists
 
-### Engine Reference
-- `docs/engine-reference/[engine]/VERSION.md`
-- `docs/engine-reference/[engine]/breaking-changes.md`
-- `docs/engine-reference/[engine]/deprecated-apis.md`
-- All files in `docs/engine-reference/[engine]/modules/`
+### Runtime/Stack Reference
+- `docs/engine-reference/nodejs/VERSION.md`
+- `docs/engine-reference/nodejs/breaking-changes.md`
+- `docs/engine-reference/nodejs/deprecated-apis.md`
+- All files in `docs/engine-reference/nodejs/modules/`
 
 ### Project Standards
 - `.claude/docs/technical-preferences.md`
 
-Report a count: "Loaded [N] GDDs, [M] ADRs, engine: [name + version]."
+Report a count: "Loaded [N] GDDs, [M] ADRs, runtime: Node.js [version] + [libraries]."
 
 **Also read `docs/consistency-failures.md`** if it exists. Extract entries with
-Domain matching the systems under review (Architecture, Engine, or any GDD domain
+Domain matching the systems under review (Architecture, Runtime/Stack, or any GDD domain
 being covered). Surface recurring patterns as a "Known conflict-prone areas" note
 at the top of the Phase 4 conflict detection output.
 
@@ -111,12 +111,12 @@ Categories to extract:
 | Category | Example |
 |----------|---------|
 | **Data structures** | "Each entity has health, max health, status effects" → needs a component/data schema |
-| **Performance constraints** | "Collision detection must run at 60fps with 200 entities" → physics budget ADR |
-| **Engine capability** | "Inverse kinematics for character animation" → IK system ADR |
-| **Cross-system communication** | "Damage system notifies UI and audio simultaneously" → event/signal architecture ADR |
-| **State persistence** | "Player progress persists between sessions" → save system ADR |
-| **Threading/timing** | "AI decisions happen off the main thread" → concurrency ADR |
-| **Platform requirements** | "Supports keyboard, gamepad, touch" → input system ADR |
+| **Performance constraints** | "Match resolution must complete within a 50ms tick with 200 entities" → tick budget ADR |
+| **Runtime/library capability** | "Transactional match settlement across Postgres and Redis" → persistence ADR |
+| **Cross-system communication** | "Damage system notifies scoring and analytics simultaneously" → event bus architecture ADR |
+| **State persistence** | "Player progress persists between sessions" → persistence ADR |
+| **Concurrency/timing** | "AI decisions happen off the main event loop (worker_threads)" → concurrency ADR |
+| **Transport requirements** | "Supports REST, gRPC, and WebSocket clients" → API/transport ADR |
 
 For each GDD, produce a structured list:
 
@@ -155,7 +155,7 @@ Build the full matrix:
 
 | Requirement ID | GDD | System | Requirement | ADR Coverage | Status |
 |---------------|-----|--------|-------------|--------------|--------|
-| TR-combat-001 | combat.md | Combat | Hitbox detection < 1 frame | ADR-0003 | ✅ |
+| TR-combat-001 | combat.md | Combat | Hit resolution < 1 tick | ADR-0003 | ✅ |
 | TR-combat-002 | combat.md | Combat | Combo window timing | — | ❌ GAP |
 | TR-inventory-001 | inventory.md | Inventory | Persistent item storage | ADR-0005 | ✅ |
 ```
@@ -182,7 +182,7 @@ story file:
 
 ### Step 3b-2 — Load test files
 
-Glob `tests/unit/**/*_test.*` and `tests/integration/**/*_test.*`.
+Glob `tests/unit/**/*_test.ts` and `tests/integration/**/*_test.ts`.
 Build an index: system → [test file paths].
 
 For each test file path from Step 3b-1, confirm via Glob whether the file
@@ -194,7 +194,7 @@ For each TR-ID in the Phase 3 matrix, add:
 - **Story**: the story file path(s) that reference this TR-ID (may be multiple)
 - **Test File**: the test file path stated in the story's Test Evidence section
 - **Test Status**: COVERED (test file exists) / MISSING (path stated but not
-  found) / NONE (no test path stated, story type may be Visual/Feel/UI) /
+  found) / NONE (no test path stated, story type may be Config/Data) /
   NO STORY (requirement has no story yet — pre-production gap)
 
 Extended matrix format:
@@ -204,8 +204,8 @@ Extended matrix format:
 
 | TR-ID | GDD | Requirement | ADR | Story | Test File | Test Status |
 |-------|-----|-------------|-----|-------|-----------|-------------|
-| TR-combat-001 | combat.md | Hitbox < 1 frame | ADR-0003 | story-001-hitbox.md | tests/unit/combat/hitbox_test.gd | COVERED |
-| TR-combat-002 | combat.md | Combo window | — | story-002-combo.md | — | NONE (Visual/Feel) |
+| TR-combat-001 | combat.md | Hit resolution < 1 tick | ADR-0003 | story-001-hit.md | tests/unit/combat/hit_resolution_test.ts | COVERED |
+| TR-combat-002 | combat.md | Combo window | — | story-002-combo.md | — | NONE (Config/Data) |
 | TR-inventory-001 | inventory.md | Persistent storage | ADR-0005 | — | — | NO STORY |
 ```
 
@@ -226,8 +226,8 @@ exists when:
 - **Data ownership conflict**: Two ADRs claim exclusive ownership of the same data
 - **Integration contract conflict**: ADR-A assumes System X has interface Y, but
   ADR-B defines System X with a different interface
-- **Performance budget conflict**: ADR-A allocates N ms to physics, ADR-B allocates
-  N ms to AI, together they exceed the total frame budget
+- **Performance budget conflict**: ADR-A allocates N ms to game logic, ADR-B allocates
+  N ms to AI, together they exceed the total tick budget
 - **Dependency cycle**: ADR-A says System X initialises before Y; ADR-B says Y
   initialises before X
 - **Architecture pattern conflict**: ADR-A uses event-driven communication for a
@@ -282,13 +282,13 @@ After conflict detection, analyse the dependency graph across all ADRs:
 
 ---
 
-## Phase 5: Engine Compatibility Cross-Check
+## Phase 5: Runtime/Stack Compatibility Cross-Check
 
-Across all ADRs, check for engine consistency:
+Across all ADRs, check for runtime/stack consistency:
 
 ### Version Consistency
-- Do all ADRs that mention an engine version agree on the same version?
-- If any ADR was written for an older engine version, flag it as potentially stale
+- Do all ADRs that mention a Node.js/library version agree on the same version?
+- If any ADR was written for an older runtime/library version, flag it as potentially stale
 
 ### Post-Cutoff API Consistency
 - Collect all "Post-Cutoff APIs Used" fields from all ADRs
@@ -299,15 +299,15 @@ Across all ADRs, check for engine consistency:
 - Grep all ADRs for API names listed in `deprecated-apis.md`
 - Flag any ADR referencing a deprecated API
 
-### Missing Engine Compatibility Sections
-- List all ADRs that are missing the Engine Compatibility section entirely
-- These are blind spots — their engine assumptions are unknown
+### Missing Runtime/Stack Compatibility Sections
+- List all ADRs that are missing the Runtime/Stack Compatibility section entirely
+- These are blind spots — their runtime/library assumptions are unknown
 
 Output format:
 ```
-### Engine Audit Results
-Engine: [name + version]
-ADRs with Engine Compatibility section: X / Y total
+### Runtime/Stack Audit Results
+Runtime: Node.js [version] + [libraries]
+ADRs with Runtime/Stack Compatibility section: X / Y total
 
 Deprecated API References:
   - ADR-0002: uses [deprecated API] — deprecated since [version]
@@ -321,24 +321,24 @@ Post-Cutoff API Conflicts:
 
 ---
 
-### Engine Specialist Consultation
+### Stack Specialist Consultation
 
-After completing the engine audit above, spawn the **primary engine specialist** via Task for a domain-expert second opinion:
+After completing the runtime/stack audit above, spawn the **primary stack specialist** via Task for a domain-expert second opinion:
 - Read `.claude/docs/technical-preferences.md` `Engine Specialists` section to get the primary specialist
-- If no engine is configured, skip this consultation
-- Spawn `subagent_type: [primary specialist]` with: all ADRs that contain engine-specific decisions or `Post-Cutoff APIs Used` fields, the engine reference docs, and the Phase 5 audit findings. Ask them to:
-  1. Confirm or challenge each audit finding — specialists may know of engine nuances not captured in the reference docs
-  2. Identify engine-specific anti-patterns in the ADRs that the audit may have missed (e.g., using the wrong Godot node type, Unity component coupling, Unreal subsystem misuse)
-  3. Flag ADRs that make assumptions about engine behaviour that differ from the actual pinned version
+- If no runtime/stack is configured, skip this consultation
+- Spawn `subagent_type: [primary specialist]` with: all ADRs that contain stack-specific decisions or `Post-Cutoff APIs Used` fields, the runtime/stack reference docs, and the Phase 5 audit findings. Ask them to:
+  1. Confirm or challenge each audit finding — specialists may know of runtime/library nuances not captured in the reference docs
+  2. Identify stack-specific anti-patterns in the ADRs that the audit may have missed (e.g., blocking the event loop, unbounded connection pools, missing transaction boundaries)
+  3. Flag ADRs that make assumptions about runtime/library behaviour that differ from the actual pinned version
 
-Incorporate additional findings under `### Engine Specialist Findings` in the Phase 5 output. These feed into the final verdict — specialist-identified issues carry the same weight as audit-identified issues.
+Incorporate additional findings under `### Stack Specialist Findings` in the Phase 5 output. These feed into the final verdict — specialist-identified issues carry the same weight as audit-identified issues.
 
 ---
 
 ## Phase 5b: Design Revision Flags (Architecture → GDD Feedback)
 
-For each **HIGH RISK engine finding** from Phase 5, check whether any GDD makes an
-assumption that the verified engine reality contradicts.
+For each **HIGH RISK runtime/stack finding** from Phase 5, check whether any GDD makes an
+assumption that the verified runtime/library reality contradicts.
 
 Specific cases to check:
 
@@ -347,8 +347,8 @@ Specific cases to check:
    check all GDDs that reference the related system. Look for design rules written
    around the old (assumed) behaviour.
 
-2. **Known engine limitations in ADRs**: If an ADR records a known engine limitation
-   (e.g. "Jolt ignores HingeJoint3D damp", "D3D12 is now the default backend"), check
+2. **Known runtime/library limitations in ADRs**: If an ADR records a known limitation
+   (e.g. "library X drops sub-millisecond timer precision", "driver Y caps pool size"), check
    GDDs that design mechanics around the affected feature.
 
 3. **Deprecated API conflicts**: If Phase 5 flagged a deprecated API used in an ADR,
@@ -358,16 +358,16 @@ For each conflict found, record it in the GDD Revision Flags table:
 
 ```
 ### GDD Revision Flags (Architecture → Design Feedback)
-These GDD assumptions conflict with verified engine behaviour or accepted ADRs.
+These GDD assumptions conflict with verified runtime/library behaviour or accepted ADRs.
 The GDD should be revised before its system enters implementation.
 
-| GDD | Assumption | Reality (from ADR/engine-reference) | Action |
+| GDD | Assumption | Reality (from ADR/runtime-stack reference) | Action |
 |-----|-----------|--------------------------------------|--------|
-| combat.md | "Use HingeJoint3D damp for weapon recoil" | Jolt ignores damp — ADR-0003 | Revise GDD |
+| combat.md | "Assume sub-ms timer precision for cooldowns" | Timer coalescing — ADR-0003 | Revise GDD |
 ```
 
 If no revision flags are found, write: "No GDD revision flags — all GDD assumptions
-are consistent with verified engine behaviour."
+are consistent with verified runtime/library behaviour."
 
 Before asking, display the proposed change inline — show the current systems-index row for each flagged GDD and the proposed updated row side by side so the user can see exactly what will change.
 
@@ -400,7 +400,7 @@ If `docs/architecture/architecture.md` exists, validate it against GDDs:
 ```
 ## Architecture Review Report
 Date: [date]
-Engine: [name + version]
+Runtime: Node.js [version] + [libraries]
 GDDs Reviewed: [N]
 ADRs Reviewed: [M]
 
@@ -416,8 +416,8 @@ Total requirements: [N]
 For each gap:
   ❌ TR-[id]: [GDD] → [system] → [requirement]
      Suggested ADR: "/architecture-decision [suggested title]"
-     Domain: [Physics/Rendering/etc]
-     Engine Risk: [LOW/MEDIUM/HIGH]
+     Domain: [Runtime/Persistence/etc]
+     Stack Risk: [LOW/MEDIUM/HIGH]
 
 ### Cross-ADR Conflicts
 [List all conflicts from Phase 4]
@@ -427,11 +427,11 @@ For each gap:
 [Unresolved dependencies and cycles if any]
 
 ### GDD Revision Flags
-[GDD assumptions that conflict with verified engine behaviour — from Phase 5b]
-[Or: "None — all GDD assumptions consistent with verified engine behaviour"]
+[GDD assumptions that conflict with verified runtime/library behaviour — from Phase 5b]
+[Or: "None — all GDD assumptions consistent with verified runtime/library behaviour"]
 
-### Engine Compatibility Issues
-[List all engine issues from Phase 5]
+### Runtime/Stack Compatibility Issues
+[List all runtime/stack issues from Phase 5]
 
 ### Architecture Document Coverage
 [List missing systems and orphaned architecture from Phase 6]
@@ -440,7 +440,7 @@ For each gap:
 
 ### Verdict: [PASS / CONCERNS / FAIL]
 
-PASS: All requirements covered, no conflicts, engine consistent
+PASS: All requirements covered, no conflicts, runtime/stack consistent
 CONCERNS: Some gaps or partial coverage, but no blocking conflicts
 FAIL: Critical gaps (Foundation/Core layer requirements uncovered),
       or blocking cross-ADR conflicts detected
@@ -581,7 +581,7 @@ The traceability index format:
 ```markdown
 # Architecture Traceability Index
 Last Updated: [date]
-Engine: [name + version]
+Runtime: Node.js [version] + [libraries]
 
 ## Coverage Summary
 - Total requirements: [N]
@@ -610,8 +610,6 @@ After completing the review and writing approved files, present:
 2. **Pre-gate checklist**: Check whether these exist via Glob and mark each ✅ or ❌:
    - `tests/unit/` and `tests/integration/` directories — if ❌: run `/test-setup`
    - `.github/workflows/tests.yml` — if ❌: run `/test-setup`
-   - `design/accessibility-requirements.md` — if ❌: run `/ux-design`
-   - `design/ux/interaction-patterns.md` — if ❌: run `/ux-design`
    Present ❌ items as required steps before gate-check. Do not offer `/gate-check`
    as an option if any item is ❌ — offer the missing skill to run instead.
 3. **Rerun trigger**: "Re-run `/architecture-review` after each new ADR is written
@@ -622,8 +620,7 @@ Then close with `AskUserQuestion` tailored to the pre-gate checklist state:
   - "Architecture review complete. What would you like to do next?"
     - [A] Write a missing ADR — open a fresh session and run `/architecture-decision [system]`
     - [B] Run `/test-setup` — required before gate-check (only show if test infrastructure is ❌)
-    - [C] Run `/ux-design` — required before gate-check (only show if UX/accessibility files are ❌)
-    - [D] Stop here for this session
+    - [C] Stop here for this session
 - If all pre-gate checklist items are ✅ and no blocking ADR gaps remain:
   - "Architecture review complete. All pre-gate items confirmed. What would you like to do next?"
     - [A] Run `/gate-check pre-production`

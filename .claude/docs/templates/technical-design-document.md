@@ -8,19 +8,19 @@
 - **Related ADR**: [ADR-XXXX if applicable]
 - **Related Design Doc**: [Link to game design doc this implements]
 
-## Engine API Surface
+## Runtime & Library API Surface
 
 | Field | Value |
 |-------|-------|
-| **Engine** | [e.g. Godot 4.6 / Unity 6 / Unreal Engine 5.4] |
-| **APIs Depended On** | [Specific classes/methods/nodes used, version-pinned — e.g. `CharacterBody3D.move_and_slide() (Godot 4.x)`] |
-| **References Consulted** | [engine-reference docs read before writing this — e.g. `docs/engine-reference/godot/modules/physics.md`] |
-| **Post-Cutoff Features Used** | [Features from engine versions beyond LLM training cutoff, or "None"] |
+| **Runtime** | [e.g. Node.js 24 LTS + TypeScript strict] |
+| **APIs Depended On** | [Specific runtime/library APIs used, version-pinned — e.g. `node:worker_threads`, `ws@8.x`, `fastify@5.x`] |
+| **References Consulted** | [engine-reference docs read before writing this — e.g. `docs/engine-reference/nodejs/VERSION.md`] |
+| **Post-Cutoff Features Used** | [Features from runtime/library versions beyond LLM training cutoff, or "None"] |
 | **Unverified Assumptions** | [API behaviours assumed but not yet tested against the target version, or "None"] |
-| **Engine Upgrade Risk** | [LOW / MEDIUM / HIGH — how fragile is this design if the engine version changes?] |
+| **Upgrade Risk** | [LOW / MEDIUM / HIGH — how fragile is this design if the runtime or a core dependency changes?] |
 
 > **Rule**: If any **Unverified Assumptions** are listed, this document cannot be marked
-> as Accepted until those assumptions are validated in the actual engine environment.
+> as Accepted until those assumptions are validated in the actual runtime environment.
 
 ## Overview
 [2-3 sentence summary of what this system does and why it exists]
@@ -31,7 +31,7 @@
 - [FR-2]: [Description]
 
 ### Non-Functional Requirements
-- **Performance**: [Budget — e.g., "< 1ms per frame"]
+- **Performance**: [Budget — e.g., "< 1ms per tick" or "< 20ms p99 request latency"]
 - **Memory**: [Budget — e.g., "< 50MB at peak"]
 - **Scalability**: [Limits — e.g., "Support up to 1000 entities"]
 - **Thread Safety**: [Requirements]
@@ -59,7 +59,7 @@
 ```
 
 ### Data Flow
-[Step by step: how data moves through the system during a typical frame]
+[Step by step: how data moves through the system during a typical tick or request]
 
 ## Implementation Plan
 

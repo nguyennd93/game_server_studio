@@ -21,11 +21,11 @@ The project progresses through these stages:
 
 1. **Concept** — Brainstorming, game concept document
 2. **Systems Design** — Mapping systems, writing GDDs
-3. **Technical Setup** — Engine config, architecture decisions
+3. **Technical Setup** — Runtime/stack config, architecture decisions
 4. **Pre-Production** — Prototyping, vertical slice validation
 5. **Production** — Feature development (Epic/Feature/Task tracking active)
-6. **Polish** — Performance, playtesting, bug fixing
-7. **Release** — Launch prep, certification
+6. **Polish** — Performance, load/soak testing, bug fixing
+7. **Release** — Launch prep, deployment readiness
 
 **When a gate passes**, write the new stage name to `production/stage.txt`
 (single line, e.g. `Production`). This updates the status line immediately.
@@ -41,7 +41,7 @@ Also resolve the review mode (once, store for all gate spawns this run):
 2. Else read `production/review-mode.txt` → use that value
 3. Else → default to `lean`
 
-Note: in `solo` mode, director spawns (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE, AD-PHASE-GATE) are skipped — gate-check becomes artifact-existence checks only. In `lean` mode, all four directors still run (phase gates are the purpose of lean mode).
+Note: in `solo` mode, director spawns (GD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE) are skipped — gate-check becomes artifact-existence checks only. In `lean` mode, all three directors still run (phase gates are the purpose of lean mode).
 
 - **With argument**: `/gate-check production` — validate readiness for that specific phase
 - **No argument**: Auto-detect current stage using the same heuristics as
@@ -64,7 +64,6 @@ Note: in `solo` mode, director spawns (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GA
 **Required Artifacts:**
 - [ ] `design/gdd/game-concept.md` exists and has content
 - [ ] Game pillars defined (in concept doc or `design/gdd/game-pillars.md`)
-- [ ] Visual Identity Anchor section exists in `design/gdd/game-concept.md` (from brainstorm Phase 4 art-director output)
 
 **Recommended (not blocking):**
 - [ ] Concept prototype exists in `prototypes/` with a REPORT.md showing PROCEED verdict
@@ -75,7 +74,6 @@ Note: in `solo` mode, director spawns (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GA
 - [ ] Game concept has been reviewed (`/design-review` verdict not MAJOR REVISION NEEDED)
 - [ ] Core loop is described and understood
 - [ ] Target audience is identified
-- [ ] Visual Identity Anchor contains a one-line visual rule and at least 2 supporting visual principles
 
 ---
 
@@ -99,30 +97,25 @@ Note: in `solo` mode, director spawns (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GA
 ### Gate: Technical Setup → Pre-Production
 
 **Required Artifacts:**
-- [ ] Engine chosen (CLAUDE.md Technology Stack is not `[CHOOSE]`)
+- [ ] Runtime/stack chosen (CLAUDE.md Technology Stack is not `[CHOOSE]`)
 - [ ] Technical preferences configured (`.claude/docs/technical-preferences.md` populated)
-- [ ] Art bible exists at `design/art/art-bible.md` with at least Sections 1–4 (Visual Identity Foundation)
 - [ ] At least 3 Architecture Decision Records in `docs/architecture/` covering
-      Foundation-layer systems (scene management, event architecture, save/load)
-- [ ] Engine reference docs exist in `docs/engine-reference/[engine]/`
+      Foundation-layer systems (service bootstrap, event architecture, persistence)
+- [ ] Stack reference docs exist in `docs/engine-reference/nodejs/`
 - [ ] Test framework initialized: `tests/unit/` and `tests/integration/` directories exist
 - [ ] CI/CD test workflow exists at `.github/workflows/tests.yml` (or equivalent)
 - [ ] At least one example test file exists to confirm the framework is functional
 - [ ] Master architecture document exists at `docs/architecture/architecture.md`
 - [ ] Architecture traceability index exists at `docs/architecture/requirements-traceability.md`
 - [ ] `/architecture-review` has been run (a review report file exists in `docs/architecture/`)
-- [ ] `design/accessibility-requirements.md` exists with accessibility tier committed
-- [ ] `design/ux/interaction-patterns.md` exists (pattern library initialized, even if minimal)
 
 **Quality Checks:**
-- [ ] Architecture decisions cover core systems (rendering, input, state management)
+- [ ] Architecture decisions cover core systems (API surface, persistence, session/state management)
 - [ ] Technical preferences have naming conventions and performance budgets set
-- [ ] Accessibility tier is defined and documented (even "Basic" is acceptable — undefined is not)
-- [ ] At least one screen's UX spec started (often the main menu or core HUD is designed during Technical Setup)
-- [ ] All ADRs have an **Engine Compatibility section** with engine version stamped
+- [ ] All ADRs have a **Stack Compatibility section** with Node.js/library version stamped
 - [ ] All ADRs have a **GDD Requirements Addressed section** with explicit GDD linkage
-- [ ] No ADR references APIs listed in `docs/engine-reference/[engine]/deprecated-apis.md`
-- [ ] All HIGH RISK engine domains (per VERSION.md) have been explicitly addressed
+- [ ] No ADR references APIs listed in `docs/engine-reference/nodejs/deprecated-apis.md`
+- [ ] All HIGH RISK stack domains (per VERSION.md) have been explicitly addressed
       in the architecture document or flagged as open questions
 - [ ] Architecture traceability matrix has **zero Foundation layer gaps**
       (all Foundation requirements must have ADR coverage before Pre-Production)
@@ -134,10 +127,10 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
   Neither can reach Accepted while the cycle exists. Remove one 'Depends On' edge to
   break the cycle."
 
-**Engine Validation** (read `docs/engine-reference/[engine]/VERSION.md` first):
-- [ ] ADRs that touch post-cutoff engine APIs are flagged with Knowledge Risk: HIGH/MEDIUM
-- [ ] `/architecture-review` engine audit shows no deprecated API usage
-- [ ] All ADRs agree on the same engine version (no stale version references)
+**Stack Validation** (read `docs/engine-reference/nodejs/VERSION.md` first):
+- [ ] ADRs that touch post-cutoff Node.js/library APIs are flagged with Knowledge Risk: HIGH/MEDIUM
+- [ ] `/architecture-review` stack audit shows no deprecated API usage
+- [ ] All ADRs agree on the same Node.js/library versions (no stale version references)
 
 ---
 
@@ -146,8 +139,6 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
 **Required Artifacts:**
 - [ ] Vertical slice exists in `prototypes/` with a REPORT.md (run `/vertical-slice`) — **recommended, not blocking**; if absent, surface as CONCERNS
 - [ ] First sprint plan exists in `production/sprints/`
-- [ ] Art bible is complete (all 9 sections) and AD-ART-BIBLE sign-off verdict is recorded in `design/art/art-bible.md`
-- [ ] Entity inventory exists at `design/assets/entity-inventory.md` (recommended — run `/asset-spec` with no arguments to generate collaboratively from GDDs + art bible)
 - [ ] All MVP-tier GDDs from systems index are complete
 - [ ] Master architecture document exists at `docs/architecture/architecture.md`
 - [ ] At least 3 ADRs covering Foundation-layer decisions exist in `docs/architecture/`
@@ -161,20 +152,14 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
 - [ ] Vertical Slice build exists and is playable (not just scope-defined) — **recommended, not blocking**; if absent, surface as CONCERNS
 - [ ] Vertical Slice has been playtested with at least 1 documented session — **recommended, not blocking**; if absent, surface as CONCERNS
 - [ ] Vertical Slice playtest report exists at `production/playtests/` or equivalent — **recommended, not blocking**; if absent, surface as CONCERNS
-- [ ] UX specs exist for key screens: main menu, core gameplay HUD (at `design/ux/`), pause menu
-- [ ] HUD design document exists at `design/ux/hud.md` (if game has in-game HUD)
-- [ ] All key screen UX specs have passed `/ux-review` (verdict APPROVED or NEEDS REVISION accepted)
 
 **Quality Checks:**
 - [ ] **Core loop fun is validated** — playtest data confirms the central mechanic is enjoyable, not just functional. Explicitly check the Vertical Slice playtest report.
-- [ ] UX specs cover all UI Requirements sections from MVP-tier GDDs
-- [ ] Interaction pattern library documents patterns used in key screens
-- [ ] Accessibility tier from `design/accessibility-requirements.md` is addressed in all key screen UX specs
 - [ ] Sprint plan references real story file paths from `production/epics/`
       (not just GDDs — stories must embed GDD req ID + ADR reference)
 - [ ] **Vertical Slice is COMPLETE**, not just scoped — the build demonstrates the full core loop end-to-end. At least one complete [start → challenge → resolution] cycle works.
 - [ ] Architecture document has no unresolved open questions in Foundation or Core layers
-- [ ] All ADRs have Engine Compatibility sections stamped with the engine version
+- [ ] All ADRs have Stack Compatibility sections stamped with the Node.js/library versions
 - [ ] All ADRs have ADR Dependencies sections (even if all fields are "None")
 - [ ] Manual validation confirms GDDs + architecture + epics are coherent
       (run `/review-all-gdds` and `/architecture-review` if not done recently)
@@ -220,9 +205,6 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
 - [ ] Playtest findings have been reviewed and critical fun issues addressed (not just documented)
 - [ ] No "confusion loops" identified — no point in the game where >50% of playtesters got stuck without knowing why
 - [ ] Difficulty curve matches the Difficulty Curve design doc (if one exists at `design/difficulty-curve.md`)
-- [ ] All implemented screens have corresponding UX specs (no "designed in-code" screens)
-- [ ] Interaction pattern library is up-to-date with all patterns used in implementation
-- [ ] Accessibility compliance verified against committed tier in `design/accessibility-requirements.md`
 
 ---
 
@@ -230,8 +212,8 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
 
 **Required Artifacts:**
 - [ ] All features from milestone plan are implemented
-- [ ] Content is complete (all levels, assets, dialogue referenced in design docs exist)
-- [ ] Localization strings are externalized (no hardcoded player-facing text in `src/`)
+- [ ] Service content is complete (all endpoints, systems, and data referenced in design docs exist)
+- [ ] Config values are externalized (no hardcoded environment/config values in `src/`)
 - [ ] QA test plan exists (`/qa-plan` output in `production/qa/`)
 - [ ] QA sign-off report exists (`/team-qa` output — APPROVED or APPROVED WITH CONDITIONS)
 - [ ] All Must Have story test evidence is present (Logic/Integration: test files pass; Visual/Feel/UI: sign-off docs in `production/qa/evidence/`)
@@ -239,18 +221,16 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
 - [ ] No test regressions from previous sprint (test suite passes fully)
 - [ ] Balance data has been reviewed (`/balance-check` run)
 - [ ] Release checklist completed (`/release-checklist` or `/launch-checklist` run)
-- [ ] Store metadata prepared (if applicable)
+- [ ] Deployment / rollout plan prepared (if applicable)
 - [ ] Changelog / patch notes drafted
 
 **Quality Checks:**
-- [ ] Full QA pass signed off by `qa-lead`
+- [ ] Full QA pass signed off by `qa-tester`
 - [ ] All tests passing
-- [ ] Performance targets met across all target platforms
+- [ ] Performance targets met across all environments (staging + prod)
 - [ ] No known critical, high, or medium-severity bugs
-- [ ] Accessibility basics covered (remapping, text scaling if applicable)
-- [ ] Localization verified for all target languages
-- [ ] Legal requirements met (EULA, privacy policy, age ratings if applicable)
-- [ ] Build compiles and packages cleanly
+- [ ] Legal requirements met (terms of service, privacy policy, data compliance if applicable)
+- [ ] Build compiles, typechecks, and containerizes cleanly
 
 ---
 
@@ -283,7 +263,7 @@ cross-GDD consistency check failed and must be resolved before advancing.
 - For design review checks: `Read` the GDD and check for the 8 required sections
 - For performance checks: `Read` technical-preferences.md and compare against any
   profiling data in `tests/performance/` or recent `/perf-profile` output
-- For localization checks: `Grep` for hardcoded strings in `src/`
+- For config-externalization checks: `Grep` for hardcoded config/environment values in `src/`
 
 ### Cross-Reference Checks
 - Compare `design/gdd/` documents against `src/` implementations
@@ -307,29 +287,28 @@ For items that can't be automatically verified, **ask the user**:
 ## 4b. Director Panel Assessment
 
 **Apply review mode before spawning any director:**
-- `solo` → skip all four directors. Note in output: "Director Panel skipped — Solo mode. Gate verdict based on artifact and quality checks only." Proceed to Phase 5.
-- `lean` → spawn all four directors (phase gates always run in lean mode — this is their purpose).
-- `full` → spawn all four directors as normal.
+- `solo` → skip all three directors. Note in output: "Director Panel skipped — Solo mode. Gate verdict based on artifact and quality checks only." Proceed to Phase 5.
+- `lean` → spawn all three directors (phase gates always run in lean mode — this is their purpose).
+- `full` → spawn all three directors as normal.
 
 (Review mode was resolved in Phase 1. Use that stored value here.)
 
-Before generating the final verdict, spawn all four directors as **parallel subagents** via Task using the parallel gate protocol from `.claude/docs/director-gates.md`. Issue all four Task calls simultaneously — do not wait for one before starting the next.
+Before generating the final verdict, spawn all three directors as **parallel subagents** via Task using the parallel gate protocol from `.claude/docs/director-gates.md`. Issue all three Task calls simultaneously — do not wait for one before starting the next.
 
 **Spawn in parallel:**
 
-1. **`creative-director`** — gate **CD-PHASE-GATE** (`.claude/docs/director-gates.md`)
+1. **`game-designer`** — gate **GD-PHASE-GATE** (`.claude/docs/director-gates.md`)
 2. **`technical-director`** — gate **TD-PHASE-GATE** (`.claude/docs/director-gates.md`)
-3. **`producer`** — gate **PR-PHASE-GATE** (`.claude/docs/director-gates.md`)
-4. **`art-director`** — gate **AD-PHASE-GATE** (`.claude/docs/director-gates.md`)
+3. **`technical-director`** — gate **PR-PHASE-GATE** (`.claude/docs/director-gates.md`)
 
 Pass to each: target phase name, list of artifacts present, and the context fields listed in that gate's definition.
 
-**Collect all four responses, then present the Director Panel summary:**
+**Collect all three responses, then present the Director Panel summary:**
 
 ```
 ## Director Panel Assessment
 
-Creative Director:  [READY / CONCERNS / NOT READY]
+Game Designer:      [READY / CONCERNS / NOT READY]
   [feedback]
 
 Technical Director: [READY / CONCERNS / NOT READY]
@@ -337,15 +316,12 @@ Technical Director: [READY / CONCERNS / NOT READY]
 
 Producer:           [READY / CONCERNS / NOT READY]
   [feedback]
-
-Art Director:       [READY / CONCERNS / NOT READY]
-  [feedback]
 ```
 
 **Apply to the verdict:**
 - Any director returns NOT READY → verdict is minimum FAIL (user may override with explicit acknowledgement)
 - Any director returns CONCERNS → verdict is minimum CONCERNS
-- All four READY → eligible for PASS (still subject to artifact and quality checks from Section 3)
+- All three READY → eligible for PASS (still subject to artifact and quality checks from Section 3)
 
 ---
 
@@ -472,11 +448,10 @@ Gate passed. What would you like to do next?
 >
 > 1. `/create-control-manifest` — extract technical rules from Accepted ADRs (required before epics)
 > 2. `/vertical-slice` — build the Vertical Slice **FIRST**, before writing epics or stories
-> 3. Playtest → `/playtest-report` — at least 1 session required to pass the Pre-Production gate; 3+ recommended before committing the full team
-> 4. `/ux-design [screen]` — UX specs for main menu, core HUD, pause menu (if not done)
-> 5. `/create-epics layer:foundation` then `/create-epics layer:core` — plan after fun is validated
-> 6. `/create-stories [epic-slug]` for each epic
-> 7. `/sprint-plan new`
+> 3. Playtest / soak validation → at least 1 documented session required to pass the Pre-Production gate; 3+ recommended before committing the full team
+> 4. `/create-epics layer:foundation` then `/create-epics layer:core` — plan after fun is validated
+> 5. `/create-stories [epic-slug]` for each epic
+> 6. `/sprint-plan new`
 >
 > **Why prototype before epics?** If the prototype reveals the core loop needs to change,
 > epics written before that discovery will be partially wrong. Validate fun cheaply first,
@@ -490,36 +465,29 @@ For all other gates, offer the two most logical next steps for that phase plus "
 
 Based on the verdict, suggest specific next steps:
 
-- **No art bible?** → `/art-bible` to create the visual identity specification
-- **Art bible exists but no asset specs?** → `/asset-spec system:[name]` to generate per-asset visual specs and generation prompts from approved GDDs
 - **No game concept?** → `/brainstorm` to create one
 - **No systems index?** → `/map-systems` to decompose the concept into systems
 - **Missing design docs?** → `/reverse-document` or delegate to `game-designer`
 - **Small design change needed?** → `/quick-design` for changes under ~4 hours (bypasses full GDD pipeline)
-- **No UX specs?** → `/ux-design [screen name]` to author specs, or `/team-ui [feature]` for full pipeline
-- **UX specs not reviewed?** → `/ux-review [file]` or `/ux-review all` to validate
-- **No accessibility requirements doc?** → run `/ux-design` which creates both `design/accessibility-requirements.md` and `design/ux/interaction-patterns.md` in one step
-- **No interaction pattern library?** → `/ux-design patterns` to initialize it
 - **GDDs not cross-reviewed?** → `/review-all-gdds` (run after all MVP GDDs are individually approved)
 - **Cross-GDD consistency issues?** → fix flagged GDDs, then re-run `/review-all-gdds`
-- **No test framework?** → `/test-setup` to scaffold the framework for your engine
+- **No test framework?** → `/test-setup` to scaffold the Node.js/TypeScript test framework
 - **No QA plan for current sprint?** → `/qa-plan sprint` to generate one before implementation begins
 - **Missing ADRs?** → `/architecture-decision` for individual decisions
 - **No master architecture doc?** → `/create-architecture` for the full blueprint
-- **ADRs missing engine compatibility sections?** → Re-run `/architecture-decision`
-  or manually add Engine Compatibility sections to existing ADRs
+- **ADRs missing stack compatibility sections?** → Re-run `/architecture-decision`
+  or manually add Stack Compatibility sections to existing ADRs
 - **Missing control manifest?** → `/create-control-manifest` (requires Accepted ADRs)
 - **Missing epics?** → `/create-epics layer: foundation` then `/create-epics layer: core` (requires control manifest)
 - **Missing stories for an epic?** → `/create-stories [epic-slug]` (run after each epic is created)
 - **Stories not implementation-ready?** → `/story-readiness` to validate stories before developers pick them up
 - **Tests failing?** → delegate to `lead-programmer` or `qa-tester`
-- **No playtest data?** → `/playtest-report`
-- **No playtest sessions beyond the minimum?** → Additional sessions give more reliable signal. 3+ total is recommended before committing the full team. Use `/playtest-report` to structure findings.
+- **No playtest / soak data?** → `/soak-test` to validate sustained-load behavior
+- **No playtest sessions beyond the minimum?** → Additional sessions give more reliable signal. 3+ total is recommended before committing the full team.
 - **No Difficulty Curve doc?** → Create `design/difficulty-curve.md` from the template at `.claude/docs/templates/difficulty-curve.md` — or use `/quick-design "difficulty curve"` for a guided session.
-- **No player journey map?** → Create `design/player-journey.md` from the template at `.claude/docs/templates/player-journey.md` — or author it collaboratively using `/ux-design` Phase 2b.
+- **No player journey map?** → Create `design/player-journey.md` from the template at `.claude/docs/templates/player-journey.md`.
 - **Need a quick sprint check?** → `/sprint-status` for current sprint progress snapshot
 - **Performance unknown?** → `/perf-profile`
-- **Not localized?** → `/localize`
 - **Ready for release?** → `/launch-checklist`
 
 ---

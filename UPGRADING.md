@@ -1,4 +1,17 @@
-# Upgrading Claude Code Game Studios
+# Upgrading Game Server Studio
+
+> **⚠️ This fork is the Server Edition.** This repository targets **game-server
+> backend development on Node.js 24 LTS + TypeScript (strict), server-side
+> only** — there is no client, engine, art, audio, narrative, UI, or
+> localization pipeline. The version history below (v0.1.0 → v1.0) documents
+> migrations of the **original client-oriented template** (Godot/Unity/Unreal,
+> with art/audio/UX/narrative departments) from *before this fork diverged*.
+> Those pre-fork upgrade notes are retained for historical reference only —
+> the engine, department, and skill names in them do **not** describe the
+> Server Edition. For the current server workflow, agent roster, and command
+> set, see `docs/WORKFLOW-GUIDE.md`. Going forward, the Server Edition tracks
+> its Node.js stack (transport, API framework, datastore, ORM) via
+> `/setup-engine` and `docs/engine-reference/nodejs/VERSION.md`.
 
 This guide covers upgrading your existing game project repo from one version
 of the template to the next.
@@ -34,7 +47,7 @@ Best when: you cloned the template and have your own commits on top of it.
 
 ```bash
 # Add the template as a remote (one-time setup)
-git remote add template https://github.com/Donchitos/Claude-Code-Game-Studios.git
+git remote add template https://github.com/nguyennd93/game-server-studio.git
 
 # Fetch the new version
 git fetch template main
@@ -59,7 +72,7 @@ Best when: you only want one specific feature (e.g., just the new skill, not
 the full update).
 
 ```bash
-git remote add template https://github.com/Donchitos/Claude-Code-Game-Studios.git
+git remote add template https://github.com/nguyennd93/game-server-studio.git
 git fetch template main
 
 # Cherry-pick the specific commit(s) you want

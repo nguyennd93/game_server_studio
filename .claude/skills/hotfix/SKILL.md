@@ -54,7 +54,7 @@ Status: IN PROGRESS
 ### Approvals
 - [ ] Fix reviewed by lead-programmer
 - [ ] Regression test passed (qa-tester)
-- [ ] Release approved (producer)
+- [ ] Release approved (technical-director)
 
 ### Rollback Plan
 [How to revert if the fix causes new issues]
@@ -101,7 +101,7 @@ Use the Task tool to request sign-off in parallel:
 
 - `subagent_type: lead-programmer` — Review the fix for correctness and side effects
 - `subagent_type: qa-tester` — Run targeted regression tests on the affected system
-- `subagent_type: producer` — Approve deployment timing and communication plan
+- `subagent_type: technical-director` — Approve deployment timing and communication plan
 
 All three must return APPROVE before proceeding. If any returns CONCERNS or REJECT, do not deploy — surface the issue and resolve it first.
 
@@ -109,12 +109,12 @@ All three must return APPROVE before proceeding. If any returns CONCERNS or REJE
 
 ## Phase 5b: QA Re-Entry Gate
 
-After approvals, determine the QA scope required before deploying the hotfix. Spawn `qa-lead` via Task with:
+After approvals, determine the QA scope required before deploying the hotfix. Spawn `qa-tester` via Task with:
 - The hotfix description and affected system
 - The regression test results from Phase 5
 - A list of all systems that touch the changed files (use Grep to find callers)
 
-Ask qa-lead: **Is a full smoke check sufficient, or does this fix require a targeted team-qa pass?**
+Ask qa-tester: **Is a full smoke check sufficient, or does this fix require a targeted team-qa pass?**
 
 Apply the verdict:
 - **Smoke check sufficient** — run `/smoke-check` against the hotfix build. If PASS, proceed to Phase 6.
@@ -147,7 +147,7 @@ Output a deployment summary:
 **Root cause**: [one line]
 **Fix**: [one line]
 **QA gate**: [Smoke check PASS / Team-QA APPROVED]
-**Approvals**: lead-programmer ✓ / qa-tester ✓ / producer ✓
+**Approvals**: lead-programmer ✓ / qa-tester ✓ / technical-director ✓
 **Rollback plan**: [from Phase 2 record]
 
 Merge to: release branch AND development branch

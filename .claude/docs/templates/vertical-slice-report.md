@@ -101,8 +101,8 @@ Can the team build at this quality on the projected schedule?]
 ## If Proceeding
 
 **Production requirements** (what must change from slice to production):
-- [e.g., "Replace placeholder art with shipped assets"]
-- [e.g., "Combat system needs 2 more weapon types"]
+- [e.g., "Replace stubbed services and in-memory fakes with production implementations"]
+- [e.g., "Combat resolution needs 2 more weapon types"]
 
 **Architecture adjustments needed:**
 - [ADR to update or create]
@@ -115,7 +115,7 @@ Can the team build at this quality on the projected schedule?]
 
 **Performance targets:** [Confirmed / Revised — list changes if revised]
 
-**Playtest note:** Run `/playtest-report` to structure additional session data
+**Validation note:** Run `/soak-test` to structure additional load/stability data
 before running `/gate-check pre-production`.
 
 **Next steps:**

@@ -236,14 +236,14 @@ the medium.]
 
 | Consideration | Assessment |
 | ---- | ---- |
-| **Recommended Engine** | [Godot / Unity / Unreal and why — consider scope, team expertise, platform targets] |
-| **Key Technical Challenges** | [What's technically hard about this game?] |
-| **Art Style** | [Pixel / 2D / 2.5D / 3D stylized / 3D realistic] |
-| **Art Pipeline Complexity** | [Low (asset store + modifications) / Medium (custom 2D) / High (custom 3D)] |
-| **Audio Needs** | [Minimal / Moderate / Music-heavy / Adaptive] |
-| **Networking** | [None / P2P / Client-Server / Dedicated Servers] |
-| **Content Volume** | [Estimate: X levels, Y items, Z hours of gameplay] |
-| **Procedural Systems** | [Any procedural generation? What scope?] |
+| **Runtime** | [Node.js 24 LTS + TypeScript strict — note key libraries: transport, API, datastore] |
+| **Key Technical Challenges** | [What's technically hard about this server: authority, scale, latency, consistency?] |
+| **Authority Model** | [Server-authoritative / hybrid — what state the server owns] |
+| **Multiplayer Model** | [Session-based match / persistent world / shards; players per instance] |
+| **Networking / Transport** | [WebSocket / UDP / TCP; tick rate; interpolation strategy] |
+| **Persistence** | [Datastore choice, hot vs. durable state, migration strategy] |
+| **Scale Target** | [Concurrent sessions/players, throughput, latency budget] |
+| **Procedural / Simulation Systems** | [Any procedural generation or heavy simulation? What scope?] |
 
 ---
 
@@ -306,12 +306,12 @@ the combat-crafting loop engaging for 30+ minute sessions"]
 
 ## Next Steps
 
-- [ ] Get concept approval from creative-director
-- [ ] Fill in CLAUDE.md technology stack based on engine choice (`/setup-engine`)
+- [ ] Get concept approval from game-designer
+- [ ] Fill in CLAUDE.md technology stack based on the runtime/stack choice (`/setup-engine`)
 - [ ] Create game pillars document (`/design-review` to validate)
 - [ ] **Prototype core idea** (`/prototype [core-mechanic]`) — before writing GDDs, validate the concept is worth designing
 - [ ] If prototype PROCEEDS: Decompose concept into systems (`/map-systems`)
 - [ ] Design each system (`/design-system [system-name]`) — use prototype learnings in Tuning Knobs and Formulas sections
-- [ ] Build vertical slice in Pre-Production (`/vertical-slice`) — validate full game loop before committing to Production
-- [ ] Validate core loop with playtest (`/playtest-report`)
+- [ ] Build vertical slice in Pre-Production (`/vertical-slice`) — validate full server loop before committing to Production
+- [ ] Validate core loop under load (`/soak-test`)
 - [ ] Plan first milestone (`/sprint-plan new`)

@@ -32,15 +32,13 @@ with "(inferred)" in the system name.]
 
 | Category | Description | Typical Systems |
 |----------|-------------|-----------------|
-| **Core** | Foundation systems everything depends on | Player controller, input, physics, camera, scene management, state machine |
-| **Gameplay** | The systems that make the game fun | Combat, AI, stealth, movement abilities, interaction |
+| **Core** | Foundation runtime services everything depends on | Session/connection lifecycle, tick/simulation loop, world state, command validation, state machine |
+| **Gameplay** | Authoritative game rules that make the game fun | Combat resolution, AI, movement/physics simulation, interaction rules |
+| **Networking** | Server-authoritative transport and replication | Message protocol, state replication, matchmaking, lag compensation, rate limiting |
 | **Progression** | How the player grows over time | XP/leveling, skill trees, unlocks, achievements, reputation |
-| **Economy** | Resource creation and consumption | Currency, loot, crafting, shops, item database, drop tables |
-| **Persistence** | Save state and continuity | Save/load, settings, cloud sync, profile management |
-| **UI** | Player-facing information displays | HUD, menus, inventory screen, dialogue UI, map, notifications |
-| **Audio** | Sound and music systems | Music manager, SFX bus, ambient audio, adaptive music, voice |
-| **Narrative** | Story and dialogue delivery | Dialogue system, quest tracking, cutscenes, journal, lore entries |
-| **Meta** | Systems outside the core game loop | Analytics, tutorials/onboarding, accessibility options, photo mode |
+| **Economy** | Resource creation and consumption | Currency, loot, crafting, item database, drop tables, sink/faucet balancing |
+| **Persistence** | Durable state and continuity | Save/load, migrations, profile management, datastore access |
+| **Meta** | Systems outside the core game loop | Analytics/telemetry, live-ops events, anti-cheat, admin tooling |
 
 [Not every game needs every category. Remove categories that don't apply.
 Add custom categories if needed.]

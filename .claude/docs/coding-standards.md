@@ -7,8 +7,9 @@
 - Commits must reference the relevant design document or task ID
 - **Commit messages**: Use Conventional Commits format — `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`. Reference the story or task ID in the body (e.g., `Story: EPIC-001-S02`).
 - **Verification-driven development**: Write tests first when adding gameplay systems.
-  For UI changes, verify with screenshots. Compare expected output to actual output
-  before marking work complete. Every implementation should have a way to prove it works.
+  For API/protocol changes, verify against request/response and message contracts.
+  Compare expected output to actual output before marking work complete. Every
+  implementation should have a way to prove it works.
 
 # Design Document Standards
 
@@ -34,9 +35,9 @@ All stories must have appropriate test evidence before they can be marked Done:
 | Story Type | Required Evidence | Location | Gate Level |
 |---|---|---|---|
 | **Logic** (formulas, AI, state machines) | Automated unit test — must pass | `tests/unit/[system]/` | BLOCKING |
-| **Integration** (multi-system) | Integration test OR documented playtest | `tests/integration/[system]/` | BLOCKING |
-| **Visual/Feel** (animation, VFX, feel) | Screenshot + lead sign-off | `production/qa/evidence/` | ADVISORY |
-| **UI** (menus, HUD, screens) | Manual walkthrough doc OR interaction test | `production/qa/evidence/` | ADVISORY |
+| **Integration** (multi-system) | Integration test OR documented harness run | `tests/integration/[system]/` | BLOCKING |
+| **API/Protocol** (endpoints, messages) | Contract test against the request/response or message schema | `tests/integration/[system]/` | BLOCKING |
+| **Load/Perf** (throughput, latency, soak) | Load-test run + measured numbers vs. budget | `production/qa/evidence/` | ADVISORY |
 | **Config/Data** (balance tuning) | Smoke check pass | `production/qa/smoke-[date].md` | ADVISORY |
 
 ## Automated Test Rules
@@ -50,17 +51,17 @@ All stories must have appropriate test evidence before they can be marked Done:
 
 ## What NOT to Automate
 
-- Visual fidelity (shader output, VFX appearance, animation curves)
-- "Feel" qualities (input responsiveness, perceived weight, timing)
-- Platform-specific rendering (test on target hardware, not headlessly)
-- Full gameplay sessions (covered by playtesting, not automation)
+- Emergent "feel" qualities under real network conditions (jitter, packet loss) — validate with soak/load runs, not unit tests
+- Sustained-load behavior that only surfaces over hours (slow leaks, drift) — covered by soak tests
+- Production-only integrations (managed datastore, third-party services) — validate in a staging environment
+- Full multiplayer sessions at scale (covered by load testing, not unit automation)
 
 ## CI/CD Rules
 
 - Automated test suite runs on every push to main and every PR
 - No merge if tests fail — tests are a blocking gate in CI
 - Never disable or skip failing tests to make CI pass — fix the underlying issue
-- Engine-specific CI commands:
-  - **Godot**: `godot --headless --script tests/gdunit4_runner.gd`
-  - **Unity**: `game-ci/unity-test-runner@v4` (GitHub Actions)
-  - **Unreal**: headless runner with `-nullrhi` flag
+- CI commands (Node.js 24 + TypeScript):
+  - **Type check**: `npm run typecheck` (`tsc --noEmit`, strict mode)
+  - **Unit/integration**: `npm test` (headless test runner, e.g. `vitest run` / `node --test`)
+  - **Lint**: `npm run lint`

@@ -1,38 +1,41 @@
-# Engine Reference Documentation
+# Runtime Reference Documentation
 
 This directory contains curated, version-pinned documentation snapshots for the
-game engine(s) used in this project. These files exist because **LLM knowledge
-has a cutoff date** and game engines update frequently.
+**server runtime and stack** used in this project. These files exist because **LLM
+knowledge has a cutoff date** and the Node.js ecosystem updates frequently.
 
 ## Why This Exists
 
-Claude's training data has a knowledge cutoff (currently May 2025). Game engines
-like Godot, Unity, and Unreal ship updates that introduce breaking API changes,
-new features, and deprecated patterns. Without these reference files, agents will
-suggest outdated code.
+Claude's training data has a knowledge cutoff (currently January 2026). Node.js
+majors and the game-server ecosystem — realtime frameworks (Colyseus, socket.io,
+ws, uWebSockets.js), ORMs (Prisma, Drizzle, Kysely), and validation libraries —
+ship breaking API changes and new features. Without these reference files, agents
+will suggest outdated code.
 
 ## Structure
 
-Each engine gets its own directory:
+The runtime gets its own directory (`nodejs/`):
 
 ```
-<engine>/
-├── VERSION.md              # Pinned version, verification date, knowledge gap window
-├── breaking-changes.md     # API changes between versions, organized by risk level
+nodejs/
+├── VERSION.md              # Pinned Node/TS versions, chosen stack, verification date
+├── breaking-changes.md     # Node major + library breaking changes, by risk level
 ├── deprecated-apis.md      # "Don't use X → Use Y" lookup tables
-├── current-best-practices.md  # New practices not in model training data
+├── current-best-practices.md  # Server-specific practices (event loop, ticks, scaling)
 └── modules/                # Per-subsystem quick references (~150 lines max each)
-    ├── rendering.md
-    ├── physics.md
-    └── ...
+    ├── realtime.md         # Transport, tick loop, replication
+    ├── persistence.md      # Hot/cold state, DB, caching, migrations
+    ├── api.md              # REST/gRPC, auth, validation
+    └── matchmaking.md      # Queues, session lifecycle, reconnection
 ```
 
 ## How Agents Use These Files
 
-Engine-specialist agents are instructed to:
+Backend specialist agents (`nodejs-specialist`, `api-specialist`,
+`database-specialist`, `gameplay-programmer`) are instructed to:
 
-1. Read `VERSION.md` to confirm the current engine version
-2. Check `deprecated-apis.md` before suggesting any engine API
+1. Read `VERSION.md` to confirm the runtime and pinned library versions
+2. Check `deprecated-apis.md` before suggesting any runtime/library API
 3. Consult `breaking-changes.md` for version-specific concerns
 4. Read relevant `modules/*.md` for subsystem-specific work
 

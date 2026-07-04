@@ -1,7 +1,7 @@
 ---
 name: day-one-patch
-description: "Prepare a day-one patch for a game launch. Scopes, prioritises, implements, and QA-gates a focused patch addressing known issues discovered after gold master but before or immediately after public launch. Treats the patch as a mini-sprint with its own QA gate and rollback plan."
-argument-hint: "[scope: known-bugs | cert-feedback | all]"
+description: "Prepare a day-one patch for a service launch. Scopes, prioritises, implements, and QA-gates a focused patch addressing known issues discovered after the release candidate is locked but before or immediately after go-live. Treats the patch as a mini-sprint with its own QA gate and rollback plan."
+argument-hint: "[scope: known-bugs | staging-feedback | all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Task, AskUserQuestion
 model: sonnet
@@ -9,16 +9,16 @@ model: sonnet
 
 # Day-One Patch
 
-Every shipped game has a day-one patch. Planning it before launch day prevents
+Every shipped service has a day-one patch. Planning it before launch day prevents
 chaos. This skill scopes the patch to only what is safe and necessary, gates it
 through a lightweight QA pass, and ensures a rollback plan exists before anything
-ships. It is a mini-sprint — not a hotfix, not a full sprint.
+deploys. It is a mini-sprint — not a hotfix, not a full sprint.
 
 **When to run:**
-- After the gold master build is locked (cert approved or launch candidate tagged)
-- When known bugs exist that are too risky to address in the gold master
-- When cert feedback requires minor fixes post-submission
-- When a pre-launch playtest surfaces must-fix issues after the release gate passed
+- After the release candidate build is locked and tagged
+- When known bugs exist that are too risky to address in the release candidate
+- When staging validation feedback requires minor fixes before go-live
+- When a pre-launch load/soak test surfaces must-fix issues after the release gate passed
 
 **Day-one patch scope rules:**
 - Only P1/P2 bugs that are SAFE to fix quickly
@@ -58,13 +58,13 @@ For each open bug, evaluate:
 | Fix requires architecture change | No — defer to 1.1 |
 | Fix introduces new code paths | No — too risky |
 | Fix is data/config only (no code change) | Yes — very low risk |
-| Cert feedback requirement | Yes — required for platform approval |
+| Staging validation requirement | Yes — required before go-live |
 | S3/S4 severity | Only if trivial config fix; otherwise defer |
 
 ### Step 2b — Present patch scope to user
 
 Use `AskUserQuestion`:
-- Prompt: "Based on open bugs and cert feedback, here is the proposed day-one patch scope. Does this look right?"
+- Prompt: "Based on open bugs and staging feedback, here is the proposed day-one patch scope. Does this look right?"
 - Show: table of included bugs (ID, severity, description, estimated effort)
 - Show: table of deferred bugs (ID, severity, reason deferred)
 - Options: `[A] Approve this scope` / `[B] Adjust — I want to add or remove items` / `[C] No day-one patch needed`
@@ -84,11 +84,11 @@ Use `AskUserQuestion` to confirm proceeding or reduce scope.
 
 Before any code is written, define the rollback procedure. This is non-negotiable.
 
-Spawn `release-manager` via Task. Ask them to produce a rollback plan covering:
-- How to revert to the gold master build on each target platform
-- Platform-specific rollback constraints (some platforms cannot roll back cert builds)
+Spawn `devops-engineer` via Task. Ask them to produce a rollback plan covering:
+- How to revert to the previous release image on each environment
+- Rollback constraints (e.g. non-reversible database migrations, in-flight sessions)
 - Who is responsible for triggering the rollback
-- What player communication is required if a rollback occurs
+- What player/consumer communication is required if a rollback occurs
 
 Present the rollback plan. Ask: "May I write this rollback plan to `production/releases/rollback-plan-[version].md`?"
 
@@ -117,12 +117,12 @@ For config/data-only fixes: make the change directly (no programmer agent needed
 
 This is a lightweight QA pass — not a full `/team-qa`. The patch is already QA-approved from the release gate; we are only re-verifying the changed areas.
 
-Spawn `qa-lead` via Task with:
+Spawn `qa-tester` via Task with:
 - List of all changed files
 - List of bugs fixed (with verification status from Phase 4)
 - The smoke check scope for the affected systems
 
-Ask qa-lead to determine: **Is a targeted smoke check sufficient, or do any fixes touch systems that require a broader regression?**
+Ask qa-tester to determine: **Is a targeted smoke check sufficient, or do any fixes touch systems that require a broader regression?**
 
 Run the required QA scope:
 - **Targeted smoke check** — run `/smoke-check [affected-systems]`
@@ -139,7 +139,7 @@ QA verdict must be PASS or PASS WITH WARNINGS before proceeding. If FAIL: scope 
 
 **Date prepared**: [date]
 **Target release**: [launch date or "day of launch"]
-**Base build**: [gold master tag or commit]
+**Base build**: [release candidate tag or commit]
 **Patch build**: [patch tag or commit]
 
 ---
@@ -162,7 +162,7 @@ QA verdict must be PASS or PASS WITH WARNINGS before proceeding. If FAIL: scope 
 
 **QA scope**: [Targeted smoke / Broader regression]
 **Verdict**: [PASS / PASS WITH WARNINGS]
-**QA lead**: qa-lead agent
+**QA lead**: qa-tester agent
 **Date**: [date]
 **Warnings (if any)**: [list or "None"]
 
@@ -173,22 +173,22 @@ QA verdict must be PASS or PASS WITH WARNINGS before proceeding. If FAIL: scope 
 See: `production/releases/rollback-plan-[version].md`
 
 **Trigger condition**: If [N] or more S1 bugs are reported within [X] hours of launch, execute rollback.
-**Rollback owner**: [user / producer]
+**Rollback owner**: [user / technical-director]
 
 ---
 
 ## Approvals Required Before Deploy
 
 - [ ] lead-programmer: all fixes reviewed
-- [ ] qa-lead: QA gate PASS confirmed
-- [ ] producer: deployment timing approved
-- [ ] release-manager: platform submission confirmed
+- [ ] qa-tester: QA gate PASS confirmed
+- [ ] technical-director: deployment timing approved
+- [ ] devops-engineer: deployment / rollout confirmed
 
 ---
 
 ## Player-Facing Patch Notes
 
-[Draft for community-manager to review before publishing]
+[Draft for game-designer / devops-engineer to review before publishing]
 
 [list player-facing changes in plain language]
 ```

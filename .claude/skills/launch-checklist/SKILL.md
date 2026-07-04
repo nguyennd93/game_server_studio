@@ -1,6 +1,6 @@
 ---
 name: launch-checklist
-description: "Complete launch readiness validation covering every department: code, content, store, marketing, community, infrastructure, legal, and go/no-go sign-offs."
+description: "Complete launch readiness validation covering every department: code, services, infrastructure, deployment, security, observability, live-ops, and go/no-go sign-offs."
 argument-hint: "[launch-date or 'dry-run']"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write
@@ -17,7 +17,7 @@ Read the argument for the launch date or `dry-run` mode. Dry-run mode generates 
 
 ## Phase 2: Gather Project Context
 
-- Read `CLAUDE.md` for tech stack, target platforms, and team structure
+- Read `CLAUDE.md` for tech stack, deployment targets, and team structure
 - Read the latest milestone in `production/milestones/`
 - Read any existing release checklist in `production/releases/`
 - Read the content calendar in `design/live-ops/content-calendar.md` if it exists
@@ -27,8 +27,8 @@ Read the argument for the launch date or `dry-run` mode. Dry-run mode generates 
 ## Phase 3: Scan Codebase Health
 
 - Count `TODO`, `FIXME`, `HACK` comments and their locations
-- Check for any `console.log`, `print()`, or debug output left in production code
-- Check for placeholder assets (search for `placeholder`, `temp_`, `WIP_`)
+- Check for any `console.log` or debug output left in production code
+- Check for placeholder / stub code (search for `placeholder`, `temp_`, `WIP_`)
 - Check for hardcoded test/dev values (localhost, test credentials, debug flags)
 
 ---
@@ -45,14 +45,15 @@ Generated: [Date]
 ## 1. Code Readiness
 
 ### Build Health
-- [ ] Clean build on all target platforms
-- [ ] Zero compiler warnings
-- [ ] All unit tests passing
+- [ ] `npm run build` succeeds cleanly
+- [ ] `npm run typecheck` (`tsc --noEmit`) passes with zero errors
+- [ ] `npm run lint` passes with zero warnings
+- [ ] All unit tests passing (`npm test`)
 - [ ] All integration tests passing
-- [ ] Performance benchmarks within targets
+- [ ] Performance benchmarks within targets (p99 latency, throughput)
 - [ ] No memory leaks (verified via extended soak test)
-- [ ] Build size within platform limits
-- [ ] Build version correctly set and tagged in source control
+- [ ] Container image builds within size limits
+- [ ] Build version / image tag correctly set and tagged in source control
 
 ### Code Quality
 - [ ] TODO count: [N] (zero required for launch, or documented exceptions)
@@ -62,43 +63,42 @@ Generated: [Date]
 - [ ] No hardcoded dev/test values
 - [ ] All feature flags set to production values
 - [ ] Error handling covers all critical paths
-- [ ] Crash reporting integrated and verified
+- [ ] Structured logging and error reporting integrated and verified
 
 ### Security
 - [ ] No exposed API keys or credentials in source
-- [ ] Save data encrypted
-- [ ] Network communication secured (TLS/DTLS)
-- [ ] Anti-cheat measures active (if multiplayer)
-- [ ] Input validation on all server endpoints (if multiplayer)
-- [ ] Privacy policy compliance verified
+- [ ] Data at rest encrypted (DB, backups)
+- [ ] Network communication secured (TLS)
+- [ ] Authentication and authorization enforced on all endpoints
+- [ ] Input validation / schema validation on all API endpoints
+- [ ] Rate limiting active on public-facing endpoints
+- [ ] Privacy / data-protection compliance verified
 
 ---
 
-## 2. Content Readiness
+## 2. Service Readiness
 
-### Assets
-- [ ] All placeholder art replaced with final assets
-- [ ] All placeholder audio replaced with final audio
-- [ ] Audio mix finalized and approved by audio director
-- [ ] All VFX polished and performance-verified
-- [ ] No missing or broken asset references
-- [ ] Asset naming conventions enforced
+### Data and Persistence
+- [ ] Database schema finalized and migrations reviewed
+- [ ] Migrations apply cleanly forward and roll back cleanly
+- [ ] Seed / reference data loaded and verified
+- [ ] Redis / cache keys and TTLs configured correctly
+- [ ] No missing or broken data references
+- [ ] Backup and restore procedure verified
 
-### Text and Localization
-- [ ] All player-facing text proofread
-- [ ] No hardcoded strings (all externalized for localization)
-- [ ] All supported languages translated and verified
-- [ ] Text fits UI in all languages (text fitting pass complete)
-- [ ] Font coverage verified for all supported languages
-- [ ] Credits complete, accurate, and up to date
+### Configuration
+- [ ] All config externalized (no hardcoded environment values)
+- [ ] Secrets provisioned per environment from the secret store
+- [ ] Feature flags and rollout config set to launch values
+- [ ] API / service contracts versioned and documented
+- [ ] Environment parity verified (staging matches prod topology)
 
-### Game Content
-- [ ] All levels/maps playable from start to finish
-- [ ] Tutorial flow complete and tested with new players
-- [ ] All achievements/trophies implemented and tested
-- [ ] Save/load works correctly for all game states
-- [ ] Difficulty settings balanced and tested
-- [ ] End-game/credits sequence complete
+### Service Content
+- [ ] All API endpoints implemented and contract-tested
+- [ ] Balance / economy config data loaded and validated
+- [ ] Background jobs / schedulers configured and verified
+- [ ] Idempotency and retry behavior verified on write paths
+- [ ] Graceful shutdown / connection draining implemented
 
 ---
 
@@ -108,81 +108,76 @@ Generated: [Date]
 - [ ] Full regression test suite passed
 - [ ] Zero S1 (Critical) bugs open
 - [ ] Zero S2 (Major) bugs open (or documented exceptions)
-- [ ] Soak test passed (8+ hours continuous play)
-- [ ] Multiplayer stress test passed (if applicable)
-- [ ] All critical user paths tested on every platform
-- [ ] Edge cases tested (full storage, no network, suspend/resume)
+- [ ] Soak test passed (8+ hours sustained traffic)
+- [ ] Load / stress test passed at expected peak concurrency
+- [ ] All critical service paths tested end-to-end
+- [ ] Edge cases tested (DB failover, cache miss, downstream timeout)
 
-### Platform Certification
-- [ ] PC: Steam/Epic/GOG SDK requirements met
-- [ ] Console: TRC/TCR/Lotcheck submission prepared
-- [ ] Mobile: App Store/Play Store guidelines compliant
-- [ ] Accessibility: minimum standards met (remapping, text scaling, colorblind)
-- [ ] Age ratings obtained (ESRB, PEGI, regional)
+### Deployment Validation
+- [ ] Staging deploy from the release image verified
+- [ ] Rolling / blue-green / canary rollout rehearsed
+- [ ] Health check and readiness probes verified
+- [ ] Rollback to previous image verified
+- [ ] Backward-compatible with currently deployed schema (safe rolling deploy)
 
 ### Performance
-- [ ] Target FPS met on minimum spec hardware
-- [ ] Load times within budget on all platforms
-- [ ] Memory usage within budget on all platforms
-- [ ] Network bandwidth within targets (if multiplayer)
-- [ ] No frame hitches in critical gameplay moments
+- [ ] p99 request latency within budget
+- [ ] Throughput (requests/sec) meets target under load
+- [ ] Memory usage / GC within budget under sustained load
+- [ ] Connections-per-process within target
+- [ ] No latency spikes during critical operations
 
 ---
 
-## 4. Store and Distribution
+## 4. Interfaces and Compliance
 
-### Store Pages
-- [ ] Store page copy finalized and proofread
-- [ ] Screenshots current and per-platform resolution
-- [ ] Trailers current and approved
-- [ ] Key art and capsule images finalized
-- [ ] System requirements accurate (PC)
-- [ ] Pricing configured for all regions
-- [ ] Pre-purchase/wishlist campaigns active (if applicable)
+### API / Service Surface
+- [ ] API reference / OpenAPI or gRPC schema published and accurate
+- [ ] Versioning and deprecation policy documented
+- [ ] Client integration contract verified
+- [ ] Error response formats consistent and documented
+- [ ] Rate limits and quotas documented for consumers
 
 ### Legal
-- [ ] EULA finalized and approved by legal
+- [ ] Terms of service / EULA finalized and approved by legal
 - [ ] Privacy policy published and linked
 - [ ] Third-party license attributions complete
-- [ ] Music/audio licensing verified
-- [ ] Trademark/IP clearance confirmed
+- [ ] Data processing agreements verified
 - [ ] GDPR/CCPA compliance verified (data collection, consent, deletion)
 
 ---
 
 ## 5. Infrastructure
 
-### Servers (if multiplayer/online)
-- [ ] Production servers provisioned and load-tested
+### Servers and Deployment (AWS)
+- [ ] Production infrastructure provisioned and load-tested
 - [ ] Auto-scaling configured and tested
-- [ ] Database backups configured
-- [ ] CDN configured for content delivery
-- [ ] DDoS protection active
+- [ ] Database backups configured and restore-tested
+- [ ] CDN / edge caching configured (if applicable)
+- [ ] DDoS protection and WAF active
 - [ ] Monitoring and alerting configured
 
 ### Analytics and Monitoring
-- [ ] Analytics pipeline verified and receiving data
-- [ ] Crash reporting active and dashboard accessible
+- [ ] Analytics / telemetry pipeline verified and receiving data
+- [ ] Error reporting active and dashboard accessible
 - [ ] Server monitoring dashboards live
-- [ ] Key metrics tracked: DAU, session length, retention, crashes
+- [ ] Key metrics tracked: error rate, p99 latency, saturation, active sessions
 - [ ] Alerts configured for critical thresholds
 
 ---
 
-## 6. Community and Marketing
+## 6. Live-Ops and Communication
 
-### Community Readiness
-- [ ] Community guidelines published
-- [ ] Moderation team briefed and tools ready
-- [ ] Discord/forum/social channels set up
+### Operational Readiness
+- [ ] Runbooks published for common incidents
+- [ ] Support / ticketing workflow active
 - [ ] FAQ and known issues page prepared
-- [ ] Support email/ticketing system active
+- [ ] Status page configured (if applicable)
 
-### Marketing
-- [ ] Launch trailer published
-- [ ] Press/influencer review keys distributed
-- [ ] Social media launch posts scheduled
-- [ ] Launch day blog post/dev update drafted
+### Release Communication
+- [ ] Release announcement drafted (via game-designer / devops-engineer)
+- [ ] Stakeholder notification scheduled
+- [ ] Launch update / dev note drafted
 - [ ] Patch notes for launch version published
 
 ---
@@ -198,7 +193,7 @@ Generated: [Date]
 
 ### Day-One Plan
 - [ ] Day-one patch prepared (if needed)
-- [ ] Server unlock/go-live procedure documented
+- [ ] Go-live / cutover procedure documented
 - [ ] Launch monitoring dashboard bookmarked by all leads
 - [ ] War room/channel established for launch day
 
@@ -215,7 +210,7 @@ Generated: [Date]
 [List items that have documented workarounds or accepted risk]
 
 ### Sign-Offs Required
-- [ ] Creative Director — Content and experience quality
+- [ ] Game Designer — Feature and experience quality
 - [ ] Technical Director — Technical health and stability
 - [ ] QA Lead — Quality and test coverage
 - [ ] Producer — Schedule and overall readiness

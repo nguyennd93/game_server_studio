@@ -54,14 +54,14 @@ how it works internally. Include a screenshot or GIF reference if applicable.]
 ### Gameplay Fixes
 - Fixed [describe the incorrect behavior and the correct behavior now]
 
-### UI Fixes
+### API & Networking Fixes
 - Fixed [description]
 
-### Audio Fixes
+### Persistence & Data Fixes
 - Fixed [description]
 
-### Platform-Specific Fixes
-- **[Platform]**: Fixed [description]
+### Region / Shard-Specific Fixes
+- **[Region/shard]**: Fixed [description]
 
 ---
 

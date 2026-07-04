@@ -1,6 +1,6 @@
 ---
 name: create-epics
-description: "Translate approved GDDs + architecture into epics — one epic per architectural module. Defines scope, governing ADRs, engine risk, and untraced requirements. Does NOT break into stories — run /create-stories [epic-slug] after each epic is created."
+description: "Translate approved GDDs + architecture into epics — one epic per architectural module. Defines scope, governing ADRs, runtime/stack risk, and untraced requirements. Does NOT break into stories — run /create-stories [epic-slug] after each epic is created."
 argument-hint: "[system-name | layer: foundation|core|feature|presentation | all] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Task, AskUserQuestion
@@ -68,12 +68,12 @@ Read for in-scope systems:
 - `design/gdd/systems-index.md` — authoritative system list, layers, priority
 - In-scope GDDs only (Approved or Designed status, filtered by Step 2a results)
 - `docs/architecture/architecture.md` — module ownership and API boundaries
-- Accepted ADRs **whose domains cover in-scope systems only** — read the "GDD Requirements Addressed", "Decision", and "Engine Compatibility" sections; skip ADRs for unrelated domains
+- Accepted ADRs **whose domains cover in-scope systems only** — read the "GDD Requirements Addressed", "Decision", and "Runtime/Stack Compatibility" sections; skip ADRs for unrelated domains
 - `docs/architecture/control-manifest.md` — manifest version date from header
 - `docs/architecture/tr-registry.yaml` — for tracing requirements to ADR coverage
-- `docs/engine-reference/[engine]/VERSION.md` — engine name, version, risk levels
+- `docs/engine-reference/nodejs/VERSION.md` — Node.js/library names, versions, risk levels
 
-Report: "Loaded [N] GDDs, [M] ADRs, engine: [name + version]."
+Report: "Loaded [N] GDDs, [M] ADRs, runtime: Node.js [version] + [libraries]."
 
 ---
 
@@ -106,7 +106,7 @@ Present to user before writing anything:
 **GDD**: design/gdd/[filename].md
 **Architecture Module**: [module name from architecture.md]
 **Governing ADRs**: [ADR-NNNN, ADR-MMMM]
-**Engine Risk**: [LOW / MEDIUM / HIGH — highest risk among governing ADRs]
+**Stack Risk**: [LOW / MEDIUM / HIGH — highest risk among governing ADRs]
 **GDD Requirements Covered by ADRs**: [N / total]
 **Untraced Requirements**: [list TR-IDs with no ADR, or "None"]
 ```
@@ -132,26 +132,26 @@ Use `AskUserQuestion`:
 - `lean` → skip (not a PHASE-GATE). Note: "PR-EPIC skipped — Lean mode." Proceed to Step 5 (write epic files).
 - `full` → spawn as normal.
 
-After all epics for the current layer are defined (Step 4 completed for all in-scope systems), and before writing any files, spawn `producer` via Task using gate **PR-EPIC** (`.claude/docs/director-gates.md`).
+After all epics for the current layer are defined (Step 4 completed for all in-scope systems), and before writing any files, spawn `technical-director` via Task using gate **PR-EPIC** (`.claude/docs/director-gates.md`).
 
 Pass: the full epic structure summary (all epics, their scope summaries, governing ADR counts), the layer being processed, milestone timeline and team capacity.
 
-Present the producer's assessment.
+Present the technical-director's assessment.
 
 If UNREALISTIC: offer to revise epic boundaries (split overscoped or merge underscoped epics). Revise and re-run the gate before writing.
 
 If CONCERNS, use `AskUserQuestion`:
 - Prompt: "Producer raised concerns about the epic structure. How do you want to proceed?"
 - Options:
-  - `[A] Proceed as planned — I accept the producer's concerns`
+  - `[A] Proceed as planned — I accept the technical-director's concerns`
   - `[B] Revise epic boundaries — split or merge as recommended`
   - `[C] Stop — I want to reconsider the scope`
 
 If [A]: proceed to Step 5.
-If [B]: revise epic definitions from Step 4 and re-run the producer gate.
+If [B]: revise epic definitions from Step 4 and re-run the technical-director gate.
 If [C]: stop. Verdict: **BLOCKED** — user wants to reconsider epic scope.
 
-Do not write epic files until the producer gate resolves.
+Do not write epic files until the technical-director gate resolves.
 
 ---
 
@@ -179,7 +179,7 @@ and the architecture module's stated responsibilities]
 
 ## Governing ADRs
 
-| ADR | Decision Summary | Engine Risk |
+| ADR | Decision Summary | Stack Risk |
 |-----|-----------------|-------------|
 | ADR-NNNN: [title] | [1-line summary] | LOW/MEDIUM/HIGH |
 
@@ -196,7 +196,7 @@ This epic is complete when:
 - All stories are implemented, reviewed, and closed via `/story-done`
 - All acceptance criteria from `design/gdd/[filename].md` are verified
 - All Logic and Integration stories have passing test files in `tests/`
-- All Visual/Feel and UI stories have evidence docs with sign-off in `production/qa/evidence/`
+- All API/Contract stories have passing contract tests in `tests/integration/`
 
 ## Next Step
 
@@ -211,7 +211,7 @@ Create or update the master index:
 # Epics Index
 
 Last Updated: [date]
-Engine: [name + version]
+Runtime: Node.js [version] + [libraries]
 
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|

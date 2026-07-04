@@ -69,23 +69,26 @@ Scan the game concept for directly mentioned systems and mechanics:
 
 ### Step 2b: Identify Implicit Systems
 
-For each explicit system, identify the **hidden systems** it implies. Games always
-need more systems than the concept doc mentions. Use this inference pattern:
+For each explicit system, identify the **hidden systems** it implies. A game server
+always needs more systems than the concept doc mentions. All systems here are
+server-side (authoritative); the client is out of scope. Use this inference pattern:
 
-- "Inventory" implies: item database, equipment slots, weight/capacity rules,
-  inventory UI, item serialization for save/load
-- "Combat" implies: damage calculation, health system, hit detection, status effects,
-  enemy AI, combat UI (health bars, damage numbers), death/respawn
-- "Open world" implies: streaming/chunking, LOD system, fast travel, map/minimap,
-  point of interest tracking, world state persistence
-- "Multiplayer" implies: networking layer, lobby/matchmaking, state synchronization,
-  anti-cheat, network UI (ping, player list)
-- "Crafting" implies: recipe database, ingredient gathering, crafting UI,
-  success/failure mechanics, recipe discovery/learning
-- "Dialogue" implies: dialogue tree system, dialogue UI, choice tracking, NPC
-  state management, localization hooks
-- "Progression" implies: XP system, level-up mechanics, skill tree, unlock
-  tracking, progression UI, progression save data
+- "Inventory" implies: item database, ownership records, capacity/stacking rules,
+  authoritative grant/consume operations, transaction log, item serialization for persistence
+- "Combat resolution" implies: damage calculation, authoritative hit validation,
+  status effect resolution, server-side death/respawn, tick scheduling, replay/audit for disputes
+- "Matchmaking" implies: queue management, rating/skill model, party grouping,
+  match formation rules, session allocation, backfill, queue metrics
+- "Realtime session" implies: room/session lifecycle, authoritative tick loop, state
+  replication/delta encoding, input/intent validation, reconnection handling, session persistence
+- "Economy" implies: currency ledger (double-entry, auditable), sinks/faucets,
+  transaction atomicity, exploit/fraud detection, entitlement grants, refund/rollback
+- "Multiplayer" implies: transport layer, presence/heartbeat, state synchronization,
+  anti-cheat/authority boundaries, cross-instance messaging (pub/sub), rate limiting
+- "Progression" implies: XP/level model, unlock tracking, server-authoritative award
+  logic, idempotent grant operations, progression persistence, anti-cheat validation
+- "Accounts / auth" implies: identity store, session tokens, authorization checks,
+  rate limiting, ban/suspension state, audit logging
 
 Explain in conversation text why each implicit system is needed (with examples).
 
@@ -116,17 +119,19 @@ it cannot function without that other system existing first.
 For each system, list its dependencies. Use these dependency heuristics:
 - **Input/output dependencies**: System A produces data System B needs
 - **Structural dependencies**: System A provides the framework System B plugs into
-- **UI dependencies**: Every gameplay system has a corresponding UI system that
-  depends on it (but UI is designed after the gameplay system)
+- **Interface dependencies**: Every gameplay system that clients touch has a
+  corresponding protocol/API surface (message contracts, endpoints) and a persistence
+  surface (schema, repositories) that depend on it — these are designed after the
+  authoritative system itself
 
 ### Step 3b: Sort by Dependency Order
 
 Arrange systems into layers:
-1. **Foundation**: Systems with zero dependencies (designed and built first)
-2. **Core**: Systems depending only on Foundation systems
-3. **Feature**: Systems depending on Core systems
-4. **Presentation**: UI and feedback systems that wrap gameplay systems
-5. **Polish**: Meta-systems, tutorials, analytics, accessibility
+1. **Foundation**: Systems with zero dependencies (designed and built first — e.g., runtime services, identity, persistence layer)
+2. **Core**: Systems depending only on Foundation systems (e.g., session, matchmaking, economy ledger)
+3. **Feature**: Systems depending on Core systems (e.g., progression, leaderboards, party/social)
+4. **Interface**: Protocol/API surfaces and message contracts that expose gameplay systems to clients
+5. **Operations**: Meta-systems — telemetry, admin tooling, anti-cheat, rate limiting, observability
 
 ### Step 3c: Detect Circular Dependencies
 
@@ -182,10 +187,10 @@ Which systems should be higher or lower priority?"
 Explain reasoning in conversation: "I placed [system] in MVP because the core loop
 requires it — without [system], the 30-second loop can't function."
 
-**"Why" column guidance**: When explaining why each system was placed in a priority tier, mix technical necessity with player-experience reasoning. Do not use purely technical justifications like "Combat needs damage math" — connect to player experience where relevant. Examples of good "Why" entries:
-- "Required for the core loop — without it, placement decisions have no consequence (Pillar 2: Placement is the Puzzle)"
-- "Ballista's punch-through identity is established here — this stat definition is what makes it feel different from Archer"
-- "Foundation for all economy decisions — players must understand upgrade costs to make meaningful placement choices"
+**"Why" column guidance**: When explaining why each system was placed in a priority tier, mix technical necessity with player-experience reasoning. Do not use purely technical justifications like "Session needs a tick loop" — connect to player experience where relevant. Examples of good "Why" entries:
+- "Required for the core loop — without authoritative matchmaking, players can't get into a fair match at all (Pillar: Matches start fast)"
+- "The economy ledger's auditability is established here — this is what makes every currency grant traceable and exploit-resistant"
+- "Foundation for all progression — without idempotent grant logic, a retried request could double-award XP and undermine trust"
 
 Pure technical necessity ("X depends on Y") is insufficient alone when the system directly shapes player experience.
 
@@ -194,7 +199,7 @@ Pure technical necessity ("X depends on Y") is insufficient alone when the syste
 - `lean` → skip (not a PHASE-GATE). Note: "PR-SCOPE skipped — Lean mode." Proceed to writing the systems index.
 - `full` → spawn as normal.
 
-**After priorities are approved, spawn `producer` via Task using gate PR-SCOPE (`.claude/docs/director-gates.md`) before writing the index.**
+**After priorities are approved, spawn `technical-director` via Task using gate PR-SCOPE (`.claude/docs/director-gates.md`) before writing the index.**
 
 Pass: total system count per milestone tier, estimated implementation volume per tier (system count × average complexity), team size, stated project timeline.
 
@@ -237,16 +242,16 @@ Ask: "May I write the systems index to `design/gdd/systems-index.md`?"
 
 Wait for approval. Write the file only after "yes."
 
-**Review mode check** — apply before spawning CD-SYSTEMS:
-- `solo` → skip. Note: "CD-SYSTEMS skipped — Solo mode." Proceed to Phase 7 next steps.
-- `lean` → skip (not a PHASE-GATE). Note: "CD-SYSTEMS skipped — Lean mode." Proceed to Phase 7 next steps.
+**Review mode check** — apply before spawning the systems design coherence review:
+- `solo` → skip. Note: "Systems coherence review skipped — Solo mode." Proceed to Phase 7 next steps.
+- `lean` → skip (not a PHASE-GATE). Note: "Systems coherence review skipped — Lean mode." Proceed to Phase 7 next steps.
 - `full` → spawn as normal.
 
-**After the systems index is written, spawn `creative-director` via Task using gate CD-SYSTEMS (`.claude/docs/director-gates.md`).**
+**After the systems index is written, in `full` mode spawn `game-designer` via Task to run a systems design coherence check** — does the decomposed system set fully deliver the concept's core loop, server pillars, and multiplayer model, with no missing or contradictory systems?
 
-Pass: systems index path, game pillars and core fantasy (from `design/gdd/game-concept.md`), MVP priority tier system list.
+Pass: systems index path, server pillars and core loop (from `design/gdd/game-concept.md`), MVP priority tier system list.
 
-Present the assessment. If REJECT, revise the system set with the user before GDD authoring begins. If CONCERNS, record them in the systems index as a `> **Creative Director Note**` at the top of the relevant tier section.
+Present the assessment. If the reviewer flags blocking gaps, revise the system set with the user before GDD authoring begins. If it raises non-blocking concerns, record them in the systems index as a `> **Design Note**` at the top of the relevant tier section.
 
 ### Step 5c: Update Session State
 
@@ -313,10 +318,10 @@ After the systems index is created (or after designing some systems), present ne
 
 - "Systems index is written. What would you like to do next?"
   - [A] Start designing GDDs — run `/design-system [first-system-in-order]`
-  - [B] Run `/gate-check systems-design` — triggers the CD-SYSTEMS and TD-SYSTEM-BOUNDARY gates automatically for a formal director sign-off on the system set
+  - [B] Run `/gate-check systems-design` — triggers the TD-SYSTEM-BOUNDARY and PR-SCOPE gates automatically for a formal sign-off on the system set
   - [C] Stop here for this session
 
-**The gate-check option ([B]) is worth highlighting**: running `/gate-check systems-design` triggers both the CD-SYSTEMS and TD-SYSTEM-BOUNDARY gates, catching scope issues, missing systems, and boundary problems before they're locked in across many documents. It is optional but recommended for new projects.
+**The gate-check option ([B]) is worth highlighting**: running `/gate-check systems-design` triggers the TD-SYSTEM-BOUNDARY and PR-SCOPE gates, catching scope issues, missing systems, and boundary problems before they're locked in across many documents. It is optional but recommended for new projects.
 
 After any individual GDD is completed:
 - "Run `/design-review design/gdd/[system].md` in a fresh session to validate quality"

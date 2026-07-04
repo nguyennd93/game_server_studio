@@ -2,14 +2,14 @@
 
 ## What Is This?
 
-This is a complete Claude Code agent architecture for game development. It
-organizes 49 specialized AI agents into a studio hierarchy that mirrors
-real game development teams, with defined responsibilities, delegation
-rules, and coordination protocols. It includes engine-specialist agents
-for Godot, Unity, and Unreal — each with dedicated sub-specialists for
-major engine subsystems. All design agents and templates are grounded in
-established game design theory (MDA Framework, Self-Determination Theory,
-Flow State, Bartle Player Types). Use whichever engine set matches your project.
+This is a complete Claude Code agent architecture for game-server backend
+development. It organizes 24 specialized AI agents into a studio hierarchy that
+mirrors a real server engineering org, with defined responsibilities, delegation
+rules, and coordination protocols. The runtime is Node.js 24 LTS + TypeScript
+(strict), server-authoritative, with specialist agents for Node.js internals,
+real-time networking, databases, and API design. All design agents and templates
+are grounded in established game design theory (MDA Framework, Self-Determination
+Theory, Flow State, Bartle Player Types).
 
 ## How to Use
 
@@ -18,16 +18,18 @@ Flow State, Bartle Player Types). Use whichever engine set matches your project.
 There are three tiers of agents:
 
 - **Tier 1 (Opus)**: Directors who make high-level decisions
-  - `creative-director` -- vision and creative conflict resolution
   - `technical-director` -- architecture and technology decisions
-  - `producer` -- scheduling, coordination, and risk management
+  - `technical-director` -- scheduling, coordination, and risk management
+  - `game-designer` -- game vision, systems, and design conflict resolution
 
 - **Tier 2 (Sonnet)**: Department leads who own their domain
-  - `game-designer`, `lead-programmer`, `art-director`, `audio-director`,
-    `narrative-director`, `qa-lead`, `release-manager`, `localization-lead`
+  - `lead-programmer`, `qa-tester`, `devops-engineer`, `game-designer`,
+    `game-designer`, `game-designer`
 
 - **Tier 3 (Sonnet/Haiku)**: Specialists who execute within their domain
-  - Designers, programmers, artists, writers, testers, engineers
+  - Server programmers (engine/gameplay/ai/network/tools), engineers
+    (analytics, performance, security, devops), stack specialists
+    (nodejs, realtime, database, api), qa-tester, gameplay-programmer
 
 ### 2. Pick the Right Agent for the Job
 
@@ -36,40 +38,28 @@ Ask yourself: "What department would handle this in a real studio?"
 | I need to... | Use this agent |
 |-------------|---------------|
 | Design a new mechanic | `game-designer` |
-| Write combat code | `gameplay-programmer` |
-| Create a shader | `technical-artist` |
-| Write dialogue | `writer` |
-| Plan the next sprint | `producer` |
+| Write server game logic | `gameplay-programmer` |
+| Work on core runtime services | `nodejs-specialist` |
+| Implement server-side AI | `gameplay-programmer` |
+| Design server-authoritative netcode | `api-specialist` |
+| Build internal tooling | `nodejs-specialist` |
+| Plan the next sprint | `technical-director` |
 | Review code quality | `lead-programmer` |
 | Write test cases | `qa-tester` |
-| Design a level | `level-designer` |
-| Fix a performance problem | `performance-analyst` |
-| Set up CI/CD | `devops-engineer` |
-| Design a loot table | `economy-designer` |
-| Resolve a creative conflict | `creative-director` |
+| Model a subsystem's rules | `game-designer` |
+| Fix a performance problem | `nodejs-specialist` |
+| Set up CI/CD and deploys | `devops-engineer` |
+| Design a loot table / economy | `game-designer` |
 | Make an architecture decision | `technical-director` |
-| Manage a release | `release-manager` |
-| Prepare strings for translation | `localization-lead` |
-| Test a mechanic idea quickly | `prototyper` |
+| Manage a release | `devops-engineer` |
+| Test an idea quickly | `gameplay-programmer` |
 | Review code for security issues | `security-engineer` |
-| Check accessibility compliance | `accessibility-specialist` |
-| Get Unreal Engine advice | `unreal-specialist` |
-| Get Unity advice | `unity-specialist` |
-| Get Godot advice | `godot-specialist` |
-| Design GAS abilities/effects | `ue-gas-specialist` |
-| Define BP/C++ boundaries | `ue-blueprint-specialist` |
-| Implement UE replication | `ue-replication-specialist` |
-| Build UMG/CommonUI widgets | `ue-umg-specialist` |
-| Design DOTS/ECS architecture | `unity-dots-specialist` |
-| Write Unity shaders/VFX | `unity-shader-specialist` |
-| Manage Addressable assets | `unity-addressables-specialist` |
-| Build UI Toolkit/UGUI screens | `unity-ui-specialist` |
-| Write idiomatic GDScript | `godot-gdscript-specialist` |
-| Write Godot C# code | `godot-csharp-specialist` |
-| Create Godot shaders | `godot-shader-specialist` |
-| Build GDExtension modules | `godot-gdextension-specialist` |
-| Plan live events and seasons | `live-ops-designer` |
-| Write patch notes for players | `community-manager` |
+| Design telemetry / A-B tests | `devops-engineer` |
+| Get Node.js internals advice | `nodejs-specialist` |
+| Design real-time transport / sync | `api-specialist` |
+| Design schema / query strategy | `database-specialist` |
+| Design an API / message contract | `api-specialist` |
+| Plan live events and seasons | `game-designer` |
 | Brainstorm a new game idea | Use `/brainstorm` skill |
 
 ### 3. Use Slash Commands for Common Tasks
@@ -87,11 +77,7 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/quick-design` | Lightweight spec for small changes — tuning, tweaks, minor additions |
 | `/review-all-gdds` | Cross-GDD consistency and game design theory review |
 | `/propagate-design-change` | Find ADRs and stories affected by a GDD change |
-| `/art-bible` | Guided, section-by-section Art Bible authoring — creates visual identity spec before asset production |
-| `/asset-spec` | Generate per-asset visual specifications and AI generation prompts from GDDs or character profiles |
-| `/ux-design` | Author UX specs (screen/flow, HUD, interaction patterns) |
-| `/ux-review` | Validate UX specs for accessibility and GDD alignment |
-| `/create-architecture` | Master architecture document for the game |
+| `/create-architecture` | Master architecture document for the game server |
 | `/architecture-decision` | Creates an ADR |
 | `/architecture-review` | Validate all ADRs, dependency ordering, GDD traceability |
 | `/create-control-manifest` | Flat programmer rules sheet from Accepted ADRs |
@@ -106,7 +92,6 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/design-review` | Reviews a design document |
 | `/code-review` | Reviews code for quality and architecture |
 | `/balance-check` | Analyzes game balance data |
-| `/asset-audit` | Audits assets for compliance |
 | `/content-audit` | GDD-specified content vs. implemented — find gaps |
 | `/scope-check` | Detect scope creep against plan |
 | `/perf-profile` | Performance profiling and bottleneck ID |
@@ -118,7 +103,6 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/milestone-review` | Reviews milestone progress |
 | `/retrospective` | Runs sprint/milestone retrospective |
 | `/bug-report` | Structured bug report creation |
-| `/playtest-report` | Creates or analyzes playtest feedback |
 | `/onboard` | Generates onboarding docs for a role |
 | `/release-checklist` | Validates pre-release checklist |
 | `/launch-checklist` | Complete launch readiness validation |
@@ -127,15 +111,9 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/hotfix` | Emergency fix with audit trail |
 | `/day-one-patch` | Prepare a focused day-one patch for known issues discovered after gold master |
 | `/prototype` | Concept prototype — validate core idea before writing GDDs (Phase 1) |
-| `/vertical-slice` | Production-quality end-to-end build — validate full game loop (Phase 4) |
-| `/localize` | Localization scan, extract, validate |
-| `/team-combat` | Orchestrate full combat team pipeline |
-| `/team-narrative` | Orchestrate full narrative team pipeline |
-| `/team-ui` | Orchestrate full UI team pipeline |
+| `/vertical-slice` | Production-quality end-to-end build — validate full server loop (Phase 4) |
 | `/team-release` | Orchestrate full release team pipeline |
 | `/team-polish` | Orchestrate full polish team pipeline |
-| `/team-audio` | Orchestrate full audio team pipeline |
-| `/team-level` | Orchestrate full level creation pipeline |
 | `/team-live-ops` | Orchestrate live-ops team for seasons, events, and post-launch content |
 | `/team-qa` | Orchestrate full QA team cycle — test plan, test cases, smoke check, sign-off |
 | `/qa-plan` | Generate a QA test plan for a sprint or feature |
@@ -158,36 +136,25 @@ Templates are in `.claude/docs/templates/`:
 - `architecture-decision-record.md` -- for technical decisions
 - `architecture-traceability.md` -- maps GDD requirements to ADRs to story IDs
 - `risk-register-entry.md` -- for new risks
-- `narrative-character-sheet.md` -- for new characters
 - `test-plan.md` -- for feature test plans
 - `sprint-plan.md` -- for sprint planning
 - `milestone-definition.md` -- for new milestones
-- `level-design-document.md` -- for new levels
 - `game-pillars.md` -- for core design pillars
-- `art-bible.md` -- for visual style reference
 - `technical-design-document.md` -- for per-system technical designs
 - `post-mortem.md` -- for project/milestone retrospectives
-- `sound-bible.md` -- for audio style reference
-- `release-checklist-template.md` -- for platform release checklists
+- `release-checklist-template.md` -- for service/deployment release checklists
 - `changelog-template.md` -- for player-facing patch notes
 - `release-notes.md` -- for player-facing release notes
 - `incident-response.md` -- for live incident response playbooks
 - `game-concept.md` -- for initial game concepts (MDA, SDT, Flow, Bartle)
 - `pitch-document.md` -- for pitching the game to stakeholders
 - `economy-model.md` -- for virtual economy design (sink/faucet model)
-- `faction-design.md` -- for faction identity, lore, and gameplay role
 - `systems-index.md` -- for systems decomposition and dependency mapping
 - `project-stage-report.md` -- for project stage detection output
 - `design-doc-from-implementation.md` -- for reverse-documenting existing code into GDDs
 - `architecture-doc-from-code.md` -- for reverse-documenting code into architecture docs
 - `concept-doc-from-prototype.md` -- for reverse-documenting prototypes into concept docs
-- `ux-spec.md` -- for per-screen UX specifications (layout zones, states, events)
-- `hud-design.md` -- for whole-game HUD philosophy, zones, and element specs
-- `accessibility-requirements.md` -- for project-wide accessibility tier and feature matrix
-- `interaction-pattern-library.md` -- for standard UI controls and game-specific patterns
-- `player-journey.md` -- for 6-phase emotional arc and retention hooks by time scale
-- `difficulty-curve.md` -- for difficulty axes, onboarding ramp, and cross-system interactions
-- `test-evidence.md` -- template for recording manual test evidence (screenshots, walkthrough notes)
+- `test-evidence.md` -- template for recording manual test evidence (harness runs, walkthrough notes)
 
 Also in `.claude/docs/templates/collaborative-protocols/` (used by agents, not typically edited directly):
 
@@ -199,7 +166,7 @@ Also in `.claude/docs/templates/collaborative-protocols/` (used by agents, not t
 
 1. Work flows down the hierarchy: Directors -> Leads -> Specialists
 2. Conflicts escalate up the hierarchy
-3. Cross-department work is coordinated by the `producer`
+3. Cross-department work is coordinated by the `technical-director`
 4. Agents do not modify files outside their domain without delegation
 5. All decisions are documented
 
@@ -215,12 +182,12 @@ If you already know what you need, jump directly to the relevant path:
 1. **Run `/start`** (or `/brainstorm open`) — guided creative exploration:
    what excites you, what you've played, your constraints
    - Generates 3 concepts, helps you pick one, defines core loop and pillars
-   - Produces a game concept document and recommends an engine
-2. **Set up the engine** — Run `/setup-engine` (uses the brainstorm recommendation)
-   - Configures CLAUDE.md, detects knowledge gaps, populates reference docs
+   - Produces a game concept document and recommends a server stack
+2. **Set up the runtime & stack** — Run `/setup-engine` (uses the brainstorm recommendation)
+   - Confirms Node.js/TypeScript, selects transport/datastore/framework, configures CLAUDE.md
    - Creates `.claude/docs/technical-preferences.md` with naming conventions,
-     performance budgets, and engine-specific defaults
-   - If the engine version is newer than the LLM's training data, it fetches
+     performance budgets, and stack-specific defaults
+   - If a chosen library version is newer than the LLM's training data, it fetches
      current docs from the web so agents suggest correct APIs
 3. **Validate the concept** — Run `/design-review design/gdd/game-concept.md`
 4. **Decompose into systems** — Run `/map-systems` to map all systems and dependencies
@@ -235,9 +202,9 @@ If you already know what you need, jump directly to the relevant path:
 
 If you already have a game concept and engine choice:
 
-1. **Set up the engine** — Run `/setup-engine [engine] [version]`
-   (e.g., `/setup-engine godot 4.6`) — also creates technical preferences
-2. **Write the Game Pillars** — delegate to `creative-director`
+1. **Set up the runtime & stack** — Run `/setup-engine`
+   — pins Node.js/TypeScript, selects the server stack, and creates technical preferences
+2. **Write the Game Pillars** — delegate to `game-designer`
 3. **Decompose into systems** — Run `/map-systems` to enumerate systems and dependencies
 4. **Design each system** — Run `/design-system [system-name]` for GDDs in dependency order
 5. **Create the initial ADR** — Run `/architecture-decision`
@@ -245,13 +212,13 @@ If you already have a game concept and engine choice:
 7. **Plan the first sprint** — Run `/sprint-plan new`
 8. Start building
 
-### Path C: "I know the game but not the engine"
+### Path C: "I know the game but not the server stack"
 
-If you have a concept but don't know which engine fits:
+If you have a concept but don't know which libraries fit:
 
-1. **Run `/setup-engine`** with no arguments — it will ask about your game's
-   needs (2D/3D, platforms, team size, language preferences) and recommend
-   an engine based on your answers
+1. **Run `/setup-engine`** with no arguments — it will ask about your server's
+   needs (transport, real-time vs. request/response, persistence, scale, team
+   size) and recommend a stack based on your answers
 2. Follow Path B from step 2 onward
 
 ### Path D: "I have an existing project"
@@ -263,7 +230,7 @@ If you have design docs, prototypes, or code already:
 2. **Run `/adopt`** if you have existing GDDs, ADRs, or stories — audits
    internal format compliance and builds a numbered migration plan to fill gaps
    without overwriting your existing work
-3. **Configure engine if needed** — Run `/setup-engine` if not yet configured
+3. **Configure runtime/stack if needed** — Run `/setup-engine` if not yet configured
 4. **Validate phase readiness** — Run `/gate-check` to see where you stand
 5. **Plan the next sprint** — Run `/sprint-plan new`
 
@@ -273,8 +240,8 @@ If you have design docs, prototypes, or code already:
 CLAUDE.md                          -- Master config (read this first, ~60 lines)
 .claude/
   settings.json                    -- Claude Code hooks and project settings
-  agents/                          -- 49 agent definitions (YAML frontmatter)
-  skills/                          -- 73 slash command definitions (YAML frontmatter)
+  agents/                          -- 24 agent definitions (YAML frontmatter)
+  skills/                          -- 61 slash command definitions (YAML frontmatter)
   hooks/                           -- 12 hook scripts (.sh) wired by settings.json
   rules/                           -- 11 path-specific rule files
   docs/
@@ -287,5 +254,5 @@ CLAUDE.md                          -- Master config (read this first, ~60 lines)
     workflow-catalog.yaml          -- 7-phase pipeline definition (read by /help)
     setup-requirements.md          -- System prerequisites (Git Bash, jq, Python)
     settings-local-template.md     -- Personal settings.local.json guide
-    templates/                     -- 41 document templates
+    templates/                     -- document templates
 ```

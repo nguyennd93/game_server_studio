@@ -1,7 +1,7 @@
 # Economy Model: [System Name]
 
 *Created: [Date]*
-*Owner: economy-designer*
+*Owner: game-designer*
 *Status: [Draft / Balanced / Live]*
 
 ---
@@ -127,4 +127,4 @@ distribution over time, sink effectiveness, inflation rate, etc.]
 
 - Depends on: [combat balance, quest design, crafting system]
 - Affects: [difficulty curve, player retention, monetization]
-- Must coordinate with: `game-designer`, `live-ops-designer`, `analytics-engineer`
+- Must coordinate with: `game-designer`, `game-designer`, `devops-engineer`

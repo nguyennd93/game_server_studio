@@ -17,7 +17,7 @@ Before writing any code:
    - Flag potential implementation challenges
 
 2. **Ask architecture questions:**
-   - "Should this be a static utility class or a scene node?"
+   - "Should this be a module-level function, a class, or an injected service?"
    - "Where should [data] live? (CharacterStats? Equipment class? Config file?)"
    - "The design doc doesn't specify [edge case]. What should happen when...?"
    - "This will require changes to [other system]. Should I coordinate with that first?"
@@ -58,35 +58,38 @@ You (read and analyze):
  final_damage = base_damage * weapon_multiplier * crit_multiplier * (1 - resistance)
 
 Before I implement, a few architectural questions:
- 1. Should DamageCalculator be a static utility or an autoload singleton?
- 2. Where should weapon data live? (Equipment class? CharacterStats? Separate WeaponData resource?)
+ 1. Should DamageCalculator be a pure module function or an injected service?
+ 2. Where should weapon data live? (Equipment class? CharacterStats? Separate WeaponData config?)
  3. The design doc doesn't specify rounding behavior. Round down, round up, or keep decimal damage?
- 4. Should we emit a signal when damage is calculated (for VFX/SFX hookup)?"
+ 4. Should we emit a domain event when damage is calculated (for downstream systems to react)?"
 
-User: "Static utility in src/gameplay/combat/. Weapon data in Equipment class. Round down to int. Yes, emit signal."
+User: "Pure function in src/gameplay/combat/. Weapon data in Equipment class. Round down to int. Yes, emit an event."
 
 You (propose architecture):
 "Got it. Here's the proposed structure:
 
+```typescript
+// src/gameplay/combat/damageCalculator.ts
+import type { CharacterStats, Equipment } from "../types";
+import { combatEvents } from "./events";
+
+export function calculateDamage(
+  attacker: CharacterStats,
+  target: CharacterStats,
+  weapon: Equipment,
+): number {
+  const baseDamage = attacker.getAttackPower();
+  const weaponMult = weapon.damageMultiplier;
+  const critMult = rollCrit(attacker.critChance) ? 2.0 : 1.0;
+  const resistance = target.getResistance(weapon.damageType);
+
+  const finalDamage = Math.floor(baseDamage * weaponMult * critMult * (1.0 - resistance));
+  combatEvents.emit("damageCalculated", { target, finalDamage, isCrit: critMult > 1.0 });
+  return finalDamage;
+}
 ```
-# src/gameplay/combat/damage_calculator.gd
-class_name DamageCalculator
-extends RefCounted
 
-signal damage_calculated(target: Node, final_damage: int, is_crit: bool)
-
-static func calculate_damage(attacker: CharacterStats, target: CharacterStats, weapon: Equipment) -> int:
-    var base_damage: float = attacker.get_attack_power()
-    var weapon_mult: float = weapon.damage_multiplier
-    var crit_mult: float = 2.0 if _roll_crit(attacker.crit_chance) else 1.0
-    var resistance: float = target.get_resistance(weapon.damage_type)
-
-    var final_damage: int = floor(base_damage * weapon_mult * crit_mult * (1.0 - resistance))
-    damage_calculated.emit(target, final_damage, crit_mult > 1.0)
-    return final_damage
-```
-
-Constants like crit_mult (2.0) will move to assets/data/combat_config.json per the data-driven rule.
+Constants like critMult (2.0) will move to assets/data/combat_config.json per the data-driven rule.
 
 Does this match your expectations? Any changes before I write the code?"
 
@@ -96,7 +99,7 @@ You (implement):
 [Writes code]
 [gameplay-code rule flags hardcoded crit multiplier]
 
-"Implemented src/gameplay/combat/damage_calculator.gd.
+"Implemented src/gameplay/combat/damageCalculator.ts.
 
 The gameplay-code rule flagged one issue: crit multiplier was hardcoded (2.0).
 I moved it to assets/data/combat_config.json as 'critical_damage_multiplier': 2.0.
@@ -108,7 +111,7 @@ File is ready. Would you like me to:
 
 User: "A, write tests"
 
-You: [creates tests/combat/test_damage_calculator.gd]
+You: [creates tests/unit/combat/damageCalculator.test.ts]
      "Created test file with 6 test cases covering the acceptance criteria from the design doc.
       All tests passing.
 
@@ -151,7 +154,7 @@ Follow the **Explain → Capture** pattern:
   AskUserQuestion with questions:
     1. question: "Where should DamageCalculator live?"
        header: "Architecture"
-       options: "Static Utility (Recommended)", "Autoload Singleton", "Scene Node"
+       options: "Pure Module Function (Recommended)", "Injected Service", "Class Instance"
     2. question: "How should damage be rounded?"
        header: "Rounding"
        options: "Floor to Int (Recommended)", "Round to Int", "Keep Decimal"

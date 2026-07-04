@@ -27,7 +27,7 @@ Enter **retrofit mode**:
 2. Identify which template sections are present by scanning headings:
    - `## Status` — **BLOCKING if missing**: `/story-readiness` cannot check ADR acceptance
    - `## ADR Dependencies` — HIGH if missing: dependency ordering breaks
-   - `## Engine Compatibility` — HIGH if missing: post-cutoff risk unknown
+   - `## Runtime/Stack Compatibility` — HIGH if missing: post-cutoff risk unknown
    - `## GDD Requirements Addressed` — MEDIUM if missing: traceability lost
 3. Present to the user:
    ```
@@ -41,7 +41,7 @@ Enter **retrofit mode**:
    Missing sections to add:
    ✗ Status — BLOCKING (stories cannot validate ADR acceptance without this)
    ✗ ADR Dependencies — HIGH
-   ✗ Engine Compatibility — HIGH
+   ✗ Runtime/Stack Compatibility — HIGH
    ```
 4. Ask: "Shall I add the [N] missing sections? I will not modify any existing content."
 5. If yes:
@@ -49,7 +49,7 @@ Enter **retrofit mode**:
      Options: "Proposed", "Accepted", "Deprecated", "Superseded by ADR-XXXX"
    - For **ADR Dependencies**: ask — "Does this decision depend on any other ADR?
      Does it enable or block any other ADR or epic?" Accept "None" for each field.
-   - For **Engine Compatibility**: read the engine reference docs (same as Step 1 below)
+   - For **Runtime/Stack Compatibility**: read the runtime/stack reference docs (same as Step 1 below)
      and ask the user to confirm the domain. Then generate the table with verified data.
    - For **GDD Requirements Addressed**: ask — "Which GDD systems motivated this decision?
      What specific requirement in each GDD does this ADR address?"
@@ -65,53 +65,53 @@ If NOT in retrofit mode, proceed to Step 1 below (normal ADR authoring).
 running Phase 0:
 
 > "What technical decision are you documenting? Please provide a short title
-> (e.g., `event-system-architecture`, `physics-engine-choice`)."
+> (e.g., `event-system-architecture`, `session-store-choice`)."
 
 Use the user's response as the title, then proceed to Step 1.
 
 ---
 
-## 1. Load Engine Context (ALWAYS FIRST)
+## 1. Load Runtime/Stack Context (ALWAYS FIRST)
 
-Before doing anything else, establish the engine environment:
+Before doing anything else, establish the runtime/stack environment:
 
-1. Read `docs/engine-reference/[engine]/VERSION.md` to get:
-   - Engine name and version
+1. Read `docs/engine-reference/nodejs/VERSION.md` to get:
+   - Node.js and library names and versions
    - LLM knowledge cutoff date
    - Post-cutoff version risk levels (LOW / MEDIUM / HIGH)
 
 2. Identify the **domain** of this architecture decision from the title or
-   user description. Common domains: Physics, Rendering, UI, Audio, Navigation,
-   Animation, Networking, Core, Input, Scripting.
+   user description. Common domains: Runtime, API/Transport, Persistence, Caching,
+   Matchmaking, Networking, Core, Auth, Concurrency.
 
 3. Read the corresponding module reference if it exists:
-   `docs/engine-reference/[engine]/modules/[domain].md`
+   `docs/engine-reference/nodejs/modules/[domain].md`
 
-4. Read `docs/engine-reference/[engine]/breaking-changes.md` — flag any
+4. Read `docs/engine-reference/nodejs/breaking-changes.md` — flag any
    changes in the relevant domain that post-date the LLM's training cutoff.
 
-5. Read `docs/engine-reference/[engine]/deprecated-apis.md` — flag any APIs
+5. Read `docs/engine-reference/nodejs/deprecated-apis.md` — flag any APIs
    in the relevant domain that should not be used.
 
 6. **Display a knowledge gap warning** before proceeding if the domain carries
    MEDIUM or HIGH risk:
 
    ```
-   ⚠️  ENGINE KNOWLEDGE GAP WARNING
-   Engine: [name + version]
+   ⚠️  RUNTIME/STACK KNOWLEDGE GAP WARNING
+   Runtime: Node.js [version] + [libraries]
    Domain: [domain]
    Risk Level: HIGH — This version is post-LLM-cutoff.
 
-   Key changes verified from engine-reference docs:
+   Key changes verified from runtime/stack reference docs:
    - [Change 1 relevant to this domain]
    - [Change 2]
 
-   This ADR will be cross-referenced against the engine reference library.
+   This ADR will be cross-referenced against the runtime/stack reference library.
    Proceed with verified information only — do NOT rely solely on training data.
    ```
 
-   If no engine has been configured yet, prompt: "No engine is configured.
-   Run `/setup-engine` first, or tell me which engine you are using."
+   If no runtime/stack has been configured yet, prompt: "No runtime/stack is configured.
+   Run `/setup-engine` first, or tell me which stack you are using."
 
 ---
 
@@ -169,12 +169,12 @@ or explicitly accepted as an intentional exception.
 ## 4. Guide the decision collaboratively
 
 Before asking anything, derive the skill's best guesses from the context already
-gathered (GDDs read, engine reference loaded, existing ADRs scanned). Then present
+gathered (GDDs read, runtime/stack reference loaded, existing ADRs scanned). Then present
 a **confirm/adjust** prompt using `AskUserQuestion` — not open-ended questions.
 
 **Derive assumptions first:**
 - **Problem**: Infer from the title + GDD context what decision needs to be made
-- **Alternatives**: Propose 2-3 concrete options from engine reference + GDD requirements
+- **Alternatives**: Propose 2-3 concrete options from runtime/stack reference + GDD requirements
 - **Dependencies**: Scan existing ADRs for upstream dependencies; assume None if unclear
 - **GDD linkage**: Extract which GDD systems the title directly relates to
 - **Status**: Always `Proposed` for new ADRs — never ask the user what the status is
@@ -190,7 +190,7 @@ Here's what I'm assuming before drafting:
 
 Problem: [one-sentence problem statement derived from context]
 Alternatives I'll consider:
-  A) [option derived from engine reference]
+  A) [option derived from runtime/stack reference]
   B) [option derived from GDD requirements]
   C) [option from common patterns]
 GDD systems driving this: [list derived from context]
@@ -239,14 +239,14 @@ Following this format:
 ## Date
 [Date of decision]
 
-## Engine Compatibility
+## Runtime/Stack Compatibility
 
 | Field | Value |
 |-------|-------|
-| **Engine** | [e.g. Godot 4.6] |
-| **Domain** | [Physics / Rendering / UI / Audio / Navigation / Animation / Networking / Core / Input] |
+| **Runtime/Stack** | [e.g. Node.js 24 + Fastify + Postgres] |
+| **Domain** | [Runtime / API/Transport / Persistence / Caching / Matchmaking / Networking / Core / Auth / Concurrency] |
 | **Knowledge Risk** | [LOW / MEDIUM / HIGH — from VERSION.md] |
-| **References Consulted** | [List engine-reference docs read, e.g. `docs/engine-reference/godot/modules/physics.md`] |
+| **References Consulted** | [List runtime/stack reference docs read, e.g. `docs/engine-reference/nodejs/modules/persistence.md`] |
 | **Post-Cutoff APIs Used** | [Any APIs from post-LLM-cutoff versions this decision depends on, or "None"] |
 | **Verification Required** | [Specific behaviours to test before shipping, or "None"] |
 
@@ -335,14 +335,14 @@ to implement it.]
 - [Links to related design documents]
 ```
 
-5.5. **Engine Specialist Validation** — Before saving, spawn the **primary engine specialist** via Task to validate the drafted ADR:
+5.5. **Stack Specialist Validation** — Before saving, spawn the **primary stack specialist** via Task to validate the drafted ADR:
    - Read `.claude/docs/technical-preferences.md` `Engine Specialists` section to get the primary specialist
-   - If no engine is configured (`[TO BE CONFIGURED]`), skip this step
-   - Spawn `subagent_type: [primary specialist]` with: the ADR's Engine Compatibility section, Decision section, Key Interfaces, and the engine reference docs path. Ask them to:
-     1. Confirm the proposed approach is idiomatic for the pinned engine version
+   - If no runtime/stack is configured (`[TO BE CONFIGURED]`), skip this step
+   - Spawn `subagent_type: [primary specialist]` with: the ADR's Runtime/Stack Compatibility section, Decision section, Key Interfaces, and the runtime/stack reference docs path. Ask them to:
+     1. Confirm the proposed approach is idiomatic for the pinned Node.js/library versions
      2. Flag any APIs or patterns that are deprecated or changed post-training-cutoff
-     3. Identify engine-specific risks or gotchas not captured in the current ADR draft
-   - If the specialist identifies a **blocking issue** (wrong API, deprecated approach, engine version incompatibility): revise the Decision and Engine Compatibility sections accordingly, then confirm the changes with the user before proceeding
+     3. Identify stack-specific risks or gotchas not captured in the current ADR draft
+   - If the specialist identifies a **blocking issue** (wrong API, deprecated approach, runtime/library version incompatibility): revise the Decision and Runtime/Stack Compatibility sections accordingly, then confirm the changes with the user before proceeding
    - If the specialist finds **minor notes** only: incorporate them into the ADR's Risks subsection
 
 **Review mode check** — apply before spawning TD-ADR:
@@ -350,9 +350,9 @@ to implement it.]
 - `lean` → skip (not a PHASE-GATE). Note: "TD-ADR skipped — Lean mode." Proceed to Step 5.7 (GDD sync check).
 - `full` → spawn as normal.
 
-5.6. **Technical Director Strategic Review** — After the engine specialist validation, spawn `technical-director` via Task using gate **TD-ADR** (`.claude/docs/director-gates.md`):
-   - Pass: the ADR file path (or draft content), engine version, domain, any existing ADRs in the same domain
-   - The TD validates architectural coherence (is this decision consistent with the whole system?) — distinct from the engine specialist's API-level check
+5.6. **Technical Director Strategic Review** — After the stack specialist validation, spawn `technical-director` via Task using gate **TD-ADR** (`.claude/docs/director-gates.md`):
+   - Pass: the ADR file path (or draft content), runtime/library versions, domain, any existing ADRs in the same domain
+   - The TD validates architectural coherence (is this decision consistent with the whole system?) — distinct from the stack specialist's API-level check
    - If CONCERNS or REJECT: revise the Decision or Alternatives sections accordingly before proceeding
 
 5.7. **GDD Sync Check** — Before presenting the write approval, scan all GDDs
@@ -402,8 +402,8 @@ Present candidates:
 Registry candidates from this ADR:
   NEW state ownership:      player_stamina → stamina-system
   NEW interface contract:   stamina_depleted signal
-  NEW performance budget:   stamina-system: 0.5ms/frame
-  NEW forbidden pattern:    polling stamina each frame (use signal instead)
+  NEW performance budget:   stamina-system: 0.5ms/tick
+  NEW forbidden pattern:    polling stamina each tick (use event instead)
   EXISTING (referenced_by update only): player_health → already registered ✅
 ```
 

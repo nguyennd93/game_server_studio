@@ -25,9 +25,9 @@ ADR Dependencies, Engine Compatibility, GDD Requirements Addressed
 
 **Validation:** Run `/architecture-review` after completing a set of ADRs.
 
-## Engine Reference (`docs/engine-reference/`)
+## Runtime Reference (`docs/engine-reference/`)
 
-Version-pinned engine API snapshots. **Always check here before using any
-engine API** — the LLM's training data predates the pinned engine version.
+Version-pinned runtime/stack API snapshots. **Always check here before using any
+runtime or library API** — the LLM's training data may predate the pinned versions.
 
-Current engine: see `docs/engine-reference/godot/VERSION.md`
+Current runtime: see `docs/engine-reference/nodejs/VERSION.md`

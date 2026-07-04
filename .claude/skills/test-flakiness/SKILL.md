@@ -47,14 +47,10 @@ ls -t .github/ 2>/dev/null
 ls -t test-results/ 2>/dev/null
 ```
 
-For Godot projects: GdUnit4 outputs XML results compatible with JUnit format.
-Check `test-results/` for `.xml` files.
-
-For Unity projects: game-ci test runner outputs NUnit XML to `test-results/`
-by default.
-
-For Unreal projects: automation logs go to `Saved/Logs/`. Grep for
-`Result: Success` and `Result: Fail` patterns.
+Vitest and node:test both emit JUnit-compatible XML when configured with a
+JUnit reporter. Check `test-results/` for `junit.xml` (or per-run `.xml`
+files). If a JSON reporter is configured instead, check `test-results/` for
+`.json` result files.
 
 ### Option B — Local log files
 
@@ -78,16 +74,15 @@ Stop and ask the user which option to pursue.
 
 For each CI log or result file found, parse:
 
-**JUnit XML format** (GdUnit4 / Unity):
+**JUnit XML format** (Vitest / node:test JUnit reporter):
 - Grep for `<testcase name=` to get test names
 - Grep for `<failure` or `<error` to identify failures
 - Parse `classname` and `name` attributes for full test identifiers
 
-**Plain text logs**:
+**Plain text logs** (default Vitest / node:test console output):
 - Grep for pass/fail patterns:
-  - Godot: `PASSED` / `FAILED` adjacent to test names
-  - Unreal: `Result: Success` / `Result: Fail`
-  - Unity: `Test passed` / `Test failed`
+  - Vitest: `✓` / `✗` or `PASS` / `FAIL` adjacent to test names
+  - node:test (TAP): `ok` / `not ok` adjacent to test names
 
 Build a table: `test_id → [run1_result, run2_result, run3_result, ...]`
 
@@ -110,16 +105,16 @@ For each flaky test, classify the likely cause:
 
 | Cause | Symptoms | Fix direction |
 |-------|----------|---------------|
-| **Timing / async** | Fails after awaiting signals or timers; pass rate correlates with system load | Add explicit await/synchronisation; avoid time-based delays |
-| **Order dependency** | Fails when run after specific other tests; passes in isolation | Add proper setup/teardown; ensure test isolation |
-| **Random seed** | Fails intermittently with no pattern; involves RNG | Pass explicit seed; don't use `randf()` in tests |
-| **Resource leak** | Fails more often later in a test run | Fix cleanup in teardown; check orphan nodes (Godot) or object disposal (Unity) |
-| **External state** | Fails when a file, scene, or global exists from a prior test | Isolate test from file system; use in-memory mocks |
-| **Floating point** | Fails on comparisons like `== 0.5` | Use epsilon comparison (`is_equal_approx`, `Assert.AreApproximately`) |
-| **Scene/prefab load race** | Fails when scenes are not yet ready | Await one frame after instantiation; use `await get_tree().process_frame` |
+| **Timing / async** | Fails after awaiting promises, timers, or I/O; pass rate correlates with system load | `await` all async work; avoid `setTimeout`-based delays — use explicit awaits or fake timers |
+| **Order dependency** | Fails when run after specific other tests; passes in isolation | Add proper `beforeEach`/`afterEach`; ensure test isolation |
+| **Random seed** | Fails intermittently with no pattern; involves RNG | Inject a seeded RNG; don't call `Math.random()` in tests |
+| **Resource leak** | Fails more often later in a test run | Fix cleanup in teardown; close DB/Redis clients, clear timers, remove event listeners |
+| **External state** | Fails when a file, row, or global exists from a prior test | Isolate from the file system and DB; use in-memory mocks or a transactional test DB |
+| **Floating point** | Fails on comparisons like `=== 0.5` | Use epsilon comparison (`Math.abs(a - b) < 1e-6` or `expect(a).toBeCloseTo(b)`) |
+| **Shared connection / port race** | Fails when a port or pooled connection is still held | Use ephemeral ports; await server `listen`/`close`; give each test its own client |
 
-Use Grep to check the test file for timing calls, randf, global state access,
-or equality comparisons on floats to narrow down the cause.
+Use Grep to check the test file for `setTimeout`, `Math.random`, global state
+access, or `===` equality comparisons on floats to narrow down the cause.
 
 ---
 
@@ -128,8 +123,8 @@ or equality comparisons on floats to narrow down the cause.
 For each flaky test:
 
 **Quarantine (High flakiness):**
-> "Quarantine this test immediately. Disable it in CI by adding
-> `@pytest.mark.skip` / `[Ignore]` / `GdUnitSkip` annotation. Log it in
+> "Quarantine this test immediately. Disable it in CI by marking it
+> `test.skip(...)` (Vitest) or `{ skip: true }` (node:test). Log it in
 > `tests/regression-suite.md` quarantine section. The test is now opt-in only.
 > Fix the root cause before removing quarantine."
 
@@ -185,14 +180,14 @@ Ask (separately): "May I write a full flakiness report to
 `production/qa/flakiness-report-[date].md`?"
 
 The full report includes per-test analysis with cause details and
-engine-specific fix snippets.
+TypeScript fix snippets.
 
 After writing:
 
-- For each quarantined test: "Add the engine-specific skip annotation to
+- For each quarantined test: "Add the `test.skip` / `{ skip: true }` marker to
   disable this test in CI. Re-enable after the root cause is fixed."
 - For fix-eligible tests: "The fix for [test] is straightforward —
-  change the equality comparison on line [N] to use `is_equal_approx`."
+  change the equality comparison on line [N] to use `toBeCloseTo`."
 - Summary: "Once all quarantine annotations are applied, CI should run green.
   Schedule fix work for the [N] quarantined tests before the release gate."
 

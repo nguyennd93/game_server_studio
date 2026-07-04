@@ -14,22 +14,22 @@ Read the target file(s) in full. Read CLAUDE.md for project coding standards.
 
 ---
 
-## Phase 2: Identify Engine Specialists
+## Phase 2: Identify Stack Specialists
 
 Read `.claude/docs/technical-preferences.md`, section `## Engine Specialists`. Note:
 
-- The **Primary** specialist (used for architecture and broad engine concerns)
-- The **Language/Code Specialist** (used when reviewing the project's primary language files)
-- The **Shader Specialist** (used when reviewing shader files)
-- The **UI Specialist** (used when reviewing UI code)
+- The **Primary** specialist (used for architecture and broad runtime concerns — `nodejs-specialist`)
+- The **API/Services Specialist** (used when reviewing REST/gRPC controllers, auth, validation — `api-specialist`)
+- The **Database/Persistence Specialist** (used when reviewing schema, queries, migrations — `database-specialist`)
+- The **Realtime Specialist** (used when reviewing transport/tick-loop/replication code — `api-specialist`)
 
-If the section reads `[TO BE CONFIGURED]`, no engine is pinned — skip engine specialist steps.
+If the section reads `[TO BE CONFIGURED]`, no runtime/stack is pinned — skip stack specialist steps.
 
 ---
 
 ## Phase 3: ADR Compliance Check
 
-**Argument:** `/code-review [file(s)]` may optionally include a story file path as the last argument (e.g., `/code-review src/combat/attack.gd production/epics/combat/story-001.md`). If a story path is provided, read it to extract the governing ADR reference.
+**Argument:** `/code-review [file(s)]` may optionally include a story file path as the last argument (e.g., `/code-review src/game/attack.ts production/epics/combat/story-001.md`). If a story path is provided, read it to extract the governing ADR reference.
 
 Search for ADR references in, in priority order:
 1. The story file (if provided as argument)
@@ -50,7 +50,7 @@ For each referenced ADR: read the file, extract the **Decision** and **Consequen
 
 ## Phase 4: Standards Compliance
 
-Identify the system category (engine, gameplay, AI, networking, UI, tools) and evaluate:
+Identify the system category (core runtime, game logic, AI, networking, API, persistence, tools) and evaluate:
 
 - [ ] Public methods and classes have doc comments
 - [ ] Cyclomatic complexity under 10 per method
@@ -64,10 +64,10 @@ Identify the system category (engine, gameplay, AI, networking, UI, tools) and e
 ## Phase 5: Architecture and SOLID
 
 **Architecture:**
-- [ ] Correct dependency direction (engine <- gameplay, not reverse)
+- [ ] Correct dependency direction (core runtime <- game logic, not reverse)
 - [ ] No circular dependencies between modules
-- [ ] Proper layer separation (UI does not own game state)
-- [ ] Events/signals used for cross-system communication
+- [ ] Proper layer separation (API/transport does not own game state)
+- [ ] Events used for cross-system communication
 - [ ] Consistent with established patterns in the codebase
 
 **SOLID:**
@@ -79,13 +79,14 @@ Identify the system category (engine, gameplay, AI, networking, UI, tools) and e
 
 ---
 
-## Phase 6: Game-Specific Concerns
+## Phase 6: Server-Specific Concerns
 
-- [ ] Frame-rate independence (delta time usage)
-- [ ] No allocations in hot paths (update loops)
-- [ ] Proper null/empty state handling
-- [ ] Thread safety where required
-- [ ] Resource cleanup (no leaks)
+- [ ] Event loop is never blocked (no sync I/O or CPU-heavy work on the main thread)
+- [ ] No unbounded allocations in hot paths (per-tick / per-request loops)
+- [ ] Proper null/undefined and error-path handling (typed, no silent catches)
+- [ ] Concurrency safety where required (async races, shared state, worker_threads)
+- [ ] Resource cleanup (connections, timers, streams released — no leaks)
+- [ ] Server remains authoritative (no trust in client-supplied state)
 
 ---
 
@@ -93,22 +94,23 @@ Identify the system category (engine, gameplay, AI, networking, UI, tools) and e
 
 Spawn all applicable specialists simultaneously via Task — do not wait for one before starting the next.
 
-### Engine Specialists
+### Stack Specialists
 
-If an engine is configured, determine which specialist applies to each file and spawn in parallel:
+If a runtime/stack is configured, determine which specialist applies to each file and spawn in parallel:
 
-- Primary language files (`.gd`, `.cs`, `.cpp`) → Language/Code Specialist
-- Shader files (`.gdshader`, `.hlsl`, shader graph) → Shader Specialist
-- UI screen/widget code → UI Specialist
+- Game logic / core runtime files (`.ts`) → Primary Specialist (`nodejs-specialist`)
+- REST/gRPC controllers, auth, validation → API/Services Specialist (`api-specialist`)
+- Schema, queries, migrations, caching → Database/Persistence Specialist (`database-specialist`)
+- Transport, tick loop, replication → Realtime Specialist (`api-specialist`)
 - Cross-cutting or unclear → Primary Specialist
 
-Also spawn the **Primary Specialist** for any file touching engine architecture (scene structure, node hierarchy, lifecycle hooks).
+Also spawn the **Primary Specialist** for any file touching core runtime architecture (service bootstrap, lifecycle, scheduling, worker_threads).
 
 ### QA Testability Review
 
 For Logic and Integration stories, also spawn `qa-tester` via Task in parallel with the engine specialists. Pass:
 - The implementation files being reviewed
-- The story's `## QA Test Cases` section (the pre-written test specs from qa-lead)
+- The story's `## QA Test Cases` section (the pre-written test specs from qa-tester)
 - The story's `## Acceptance Criteria`
 
 Ask the qa-tester to evaluate:
@@ -118,7 +120,7 @@ Ask the qa-tester to evaluate:
 - [ ] Does the implementation introduce any new edge cases not covered by the existing QA test cases?
 - [ ] Are there any observable side effects that should have a test but don't?
 
-For Visual/Feel and UI stories: qa-tester reviews whether the manual verification steps in `## QA Test Cases` are achievable with the implementation as written — e.g., "is the state the manual checker needs to reach actually reachable?"
+For API/Contract and Config/Data stories: qa-tester reviews whether the verification steps in `## QA Test Cases` are achievable with the implementation as written — e.g., "is the state the checker needs to reach actually reachable via the API?"
 
 Collect all specialist findings before producing output.
 
@@ -129,10 +131,10 @@ Collect all specialist findings before producing output.
 ```
 ## Code Review: [File/System Name]
 
-### Engine Specialist Findings: [N/A — no engine configured / CLEAN / ISSUES FOUND]
-[Findings from engine specialist(s), or "No engine configured." if skipped]
+### Stack Specialist Findings: [N/A — no runtime/stack configured / CLEAN / ISSUES FOUND]
+[Findings from stack specialist(s), or "No runtime/stack configured." if skipped]
 
-### Testability: [N/A — Visual/Feel or Config story / TESTABLE / GAPS / BLOCKING]
+### Testability: [N/A — Config/Data story / TESTABLE / GAPS / BLOCKING]
 [qa-tester findings: test hooks, coverage gaps, untestable paths, new edge cases]
 [If BLOCKING: implementation must expose [X] before tests in ## QA Test Cases can run]
 
@@ -148,8 +150,8 @@ Collect all specialist findings before producing output.
 ### SOLID: [COMPLIANT / ISSUES FOUND]
 [List specific violations]
 
-### Game-Specific Concerns
-[List game development specific issues]
+### Server-Specific Concerns
+[List server/runtime specific issues]
 
 ### Positive Observations
 [What is done well -- always include this section]

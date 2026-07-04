@@ -34,36 +34,31 @@ done
 
 echo "=== Pre-Push Quality Gate ==="
 
-# Step 1: Build
-echo "Building..."
-# Adapt to your build system:
-# make build || exit 1
-# dotnet build || exit 1
-# cargo build || exit 1
+# Step 1: Type check & build
+echo "Type checking..."
+# npm run typecheck || exit 1   # tsc --noEmit, strict
+# npm run build || exit 1
 echo "Build: PASS"
 
 # Step 2: Unit tests
 echo "Running unit tests..."
-# Adapt to your test framework:
-# python -m pytest tests/unit/ -x || exit 1
-# dotnet test tests/unit/ || exit 1
-# cargo test || exit 1
+# npm run test:unit || exit 1   # vitest run / node --test
 echo "Unit tests: PASS"
 
 if [ "$FULL_GATE" = true ]; then
     # Step 3: Integration tests (only for protected branches)
     echo "Running integration tests..."
-    # python -m pytest tests/integration/ -x || exit 1
+    # npm run test:integration || exit 1
     echo "Integration tests: PASS"
 
     # Step 4: Smoke tests
     echo "Running smoke tests..."
-    # python -m pytest tests/playtest/smoke/ -x || exit 1
+    # npm run test:smoke || exit 1
     echo "Smoke tests: PASS"
 
     # Step 5: Performance regression check
     echo "Checking performance baselines..."
-    # python tools/ci/perf_check.py || exit 1
+    # node tools/ci/perf-check.js || exit 1
     echo "Performance: PASS"
 fi
 
@@ -77,4 +72,4 @@ When this hook fails:
 1. Build failure: invoke `lead-programmer` to diagnose
 2. Unit test failure: invoke `qa-tester` to identify the failing test and
    `gameplay-programmer` or relevant programmer to fix
-3. Performance regression: invoke `performance-analyst` to analyze
+3. Performance regression: invoke `nodejs-specialist` to analyze

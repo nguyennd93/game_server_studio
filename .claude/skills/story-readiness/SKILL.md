@@ -293,7 +293,7 @@ in conversation. Do not use Write or Edit tools — the user (or
   `/quick-design [description]` to create a Quick Design Spec, then reference
   that spec in the story."
 - If a story's scope has grown beyond its original sizing: "This story appears
-  to have expanded in scope. Consider splitting it or escalating to the producer
+  to have expanded in scope. Consider splitting it or escalating to the technical-director
   before implementation begins."
 
 ---
@@ -332,7 +332,7 @@ Apply the review mode resolved in Phase 0 before spawning QL-STORY-READY:
 - `lean` → skip. Note: "QL-STORY-READY skipped — Lean mode." Proceed to close.
 - `full` → spawn as normal.
 
-Spawn `qa-lead` via Task using gate **QL-STORY-READY** (`.claude/docs/director-gates.md`).
+Spawn `qa-tester` via Task using gate **QL-STORY-READY** (`.claude/docs/director-gates.md`).
 
 Pass the following context:
 - Story title

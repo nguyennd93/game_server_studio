@@ -5,7 +5,7 @@ argument-hint: "[version] [--style brief|detailed|full]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash
 model: haiku
-agent: community-manager
+agent: game-designer
 ---
 
 ## Phase 1: Parse Arguments
@@ -64,18 +64,18 @@ Verdict: **BLOCKED** — stop here without generating notes.
 
 Categorize all changes into player-facing categories:
 
-- **New Content**: new features, maps, characters, items, modes
+- **New Content**: new features, modes, items, server-side systems
 - **Gameplay Changes**: balance adjustments, mechanic changes, progression changes
-- **Quality of Life**: UI improvements, convenience features, accessibility
-- **Bug Fixes**: grouped by system (combat, UI, networking, etc.)
-- **Performance**: optimization improvements players might notice
+- **Quality of Life**: convenience features, matchmaking/queue improvements
+- **Bug Fixes**: grouped by system (combat, economy, networking, etc.)
+- **Performance**: latency and stability improvements players might notice
 - **Known Issues**: transparency about unresolved problems
 
 Translate developer language to player language:
 
-- "Refactored damage calculation pipeline" → "Improved hit detection accuracy"
-- "Fixed null reference in inventory manager" → "Fixed a crash when opening inventory"
-- "Reduced GC allocations in combat loop" → "Improved combat performance"
+- "Refactored damage calculation pipeline" → "Improved hit resolution accuracy"
+- "Fixed null reference in inventory service" → "Fixed an error when opening your inventory"
+- "Reduced GC allocations in the match loop" → "Improved match server stability"
 - Remove purely internal changes that don't affect players
 - Preserve specific numbers for balance changes (damage: 50 → 45)
 
@@ -130,7 +130,7 @@ Translate developer language to player language:
 ### Combat
 - Fixed [description of what players experienced]
 
-### UI
+### Economy
 - Fixed [description]
 
 ### Networking
@@ -183,4 +183,4 @@ internal archive copy.
 Verdict: **COMPLETE** — patch notes generated and saved.
 
 - Run `/release-checklist` to verify all other release gates are met before publishing.
-- Share the patch notes draft with the community-manager for tone review before posting publicly.
+- Share the patch notes draft with the game-designer or devops-engineer for tone review before posting publicly.

@@ -1,6 +1,6 @@
 ---
 name: dev-story
-description: "Read a story file and implement it. Loads the full context (story, GDD requirement, ADR guidelines, control manifest), routes to the right programmer agent for the system and engine, implements the code and test, and confirms each acceptance criterion. The core implementation skill — run after /story-readiness, before /code-review and /story-done."
+description: "Read a story file and implement it. Loads the full context (story, GDD requirement, ADR guidelines, control manifest), routes to the right programmer agent for the system and layer, implements the code and test, and confirms each acceptance criterion. The core implementation skill — run after /story-readiness, before /code-review and /story-done."
 argument-hint: "[story-path]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash, Task, AskUserQuestion
@@ -55,7 +55,7 @@ Read all of the following simultaneously — these are independent reads. Do not
 
 ### The story file
 Extract and hold:
-- **Story title, ID, layer, type** (Logic / Integration / Visual/Feel / UI / Config/Data)
+- **Story title, ID, layer, type** (Logic / Integration / API/Contract / Config/Data)
 - **TR-ID** — the GDD requirement identifier
 - **Governing ADR** reference
 - **Manifest Version** embedded in story header
@@ -74,7 +74,7 @@ GDD requires now. Do not rely on any inline text in the story file (may be stale
 Read `docs/architecture/[adr-file].md`. Extract:
 - The full Decision section
 - The Implementation Guidelines section (this is what the programmer follows)
-- The Engine Compatibility section (post-cutoff APIs, known risks)
+- The Runtime/Stack Compatibility section (post-cutoff Node.js/library APIs, known risks)
 - The ADR Dependencies section
 
 ### The control manifest
@@ -116,11 +116,11 @@ If a dependency file cannot be found: warn "Dependency story not found: [path]. 
 
 ---
 
-### Engine reference
+### Runtime/stack reference
 Read `.claude/docs/technical-preferences.md`:
-- `Engine:` value — determines which programmer agents to use
-- Naming conventions (class names, file names, signal/event names)
-- Performance budgets (frame budget, memory ceiling)
+- `Runtime/Stack:` value — determines which programmer agents to use
+- Naming conventions (class names, file names, event names)
+- Performance budgets (tick budget, request latency, memory ceiling)
 - Forbidden patterns
 
 ### Mark Story In Progress
@@ -139,36 +139,37 @@ Based on the story's **Layer**, **Type**, and **system name**, determine which
 specialist to spawn via Task.
 
 **Config/Data stories — skip agent spawning entirely:**
-If the story's Type is `Config/Data`, no programmer agent or engine specialist is needed. Jump directly to Phase 4 (Config/Data note). The implementation is a data file edit — no routing table evaluation, no engine specialist.
+If the story's Type is `Config/Data`, no programmer agent or stack specialist is needed. Jump directly to Phase 4 (Config/Data note). The implementation is a data file edit — no routing table evaluation, no stack specialist.
 
 ### Primary agent routing table
 
 | Story context | Primary agent |
 |---|---|
-| Foundation layer — any type | `engine-programmer` |
-| Any layer — Type: UI | `ui-programmer` |
-| Any layer — Type: Visual/Feel | `gameplay-programmer` (implements) |
-| Core or Feature — gameplay mechanics | `gameplay-programmer` |
-| Core or Feature — AI behaviour, pathfinding | `ai-programmer` |
-| Core or Feature — networking, replication | `network-programmer` |
+| Foundation layer — core runtime services | `nodejs-specialist` |
+| Any layer — Type: API/Contract (REST/gRPC controllers, auth/session) | `api-specialist` |
+| Core or Feature — server game logic, rules resolution | `gameplay-programmer` |
+| Core or Feature — server AI, matchmaking heuristics, bots | `gameplay-programmer` |
+| Core or Feature — realtime transport, state replication, netcode | `api-specialist` |
+| Any layer — persistence, schema, migrations, caching | `database-specialist` |
 | Config/Data — no code | No agent needed (see Phase 4 Config note) |
 
-### Engine specialist — always spawn as secondary for code stories
+### Stack specialist — always spawn as secondary for code stories
 
 Read the `Engine Specialists` section of `.claude/docs/technical-preferences.md`
 to get the configured primary specialist. Spawn them alongside the primary agent
-when the story involves engine-specific APIs, patterns, or the ADR has HIGH
-engine risk.
+when the story involves stack-specific APIs, patterns, or the ADR has HIGH
+runtime/library risk.
 
-| Engine | Specialist agents available |
-|--------|----------------------------|
-| Godot 4 | `godot-specialist`, `godot-gdscript-specialist`, `godot-shader-specialist` |
-| Unity | `unity-specialist`, `unity-ui-specialist`, `unity-shader-specialist` |
-| Unreal Engine | `unreal-specialist`, `ue-gas-specialist`, `ue-blueprint-specialist`, `ue-umg-specialist`, `ue-replication-specialist` |
+| Concern | Specialist agents available |
+|---------|-----------------------------|
+| Node.js runtime, TypeScript, async/concurrency, memory/GC | `nodejs-specialist` |
+| REST/gRPC surface, auth, validation, rate limiting | `api-specialist` |
+| Postgres/Redis, data modelling, transactions, caching | `database-specialist` |
+| Realtime transport, tick loop, replication, interest management | `api-specialist` |
 
-**When engine risk is HIGH** (from the ADR or VERSION.md): always spawn the engine
-specialist, even for non-engine-facing stories. High risk means the ADR records
-assumptions about post-cutoff engine APIs that need expert verification.
+**When runtime/library risk is HIGH** (from the ADR or VERSION.md): always spawn the
+stack specialist, even for non-stack-facing stories. High risk means the ADR records
+assumptions about post-cutoff Node.js/library APIs that need expert verification.
 
 ---
 
@@ -182,9 +183,9 @@ Brief the agent with file paths and targeted reading instructions — do not ser
 2. **GDD requirement**: look up TR-ID `[TR-XXX-NNN]` in `docs/architecture/tr-registry.yaml` — use the `requirement` field as source of truth
 3. **ADR**: `docs/architecture/[adr-file].md` — read the **Decision** and **Implementation Guidelines** sections only
 4. **Control manifest**: `docs/architecture/control-manifest.md` — read rules for the **[layer]** layer only
-5. **Engine preferences**: `.claude/docs/technical-preferences.md` — read naming conventions and performance budgets
+5. **Stack preferences**: `.claude/docs/technical-preferences.md` — read naming conventions and performance budgets
 6. **Test file path**: `[path from story's Test Evidence section]` — this file must be created as part of implementation
-7. **Test requirement** (Logic and Integration stories only): The test file MUST be created at `[path from the story's Test Evidence section]`. Write the test alongside the implementation — do not defer it. The story cannot be closed via `/story-done` without this file present. Each acceptance criterion must have at least one test function covering it. Test file naming: `[system]_[feature]_test.[ext]`. Function naming: `test_[scenario]_[expected_outcome]`. No random seeds, no time-dependent assertions, no external I/O.
+7. **Test requirement** (Logic and Integration stories only): The test file MUST be created at `[path from the story's Test Evidence section]`. Write the test alongside the implementation — do not defer it. The story cannot be closed via `/story-done` without this file present. Each acceptance criterion must have at least one test function covering it. Test file naming: `[system]_[feature]_test.ts`. Function naming: `test_[scenario]_[expected_outcome]`. No random seeds, no time-dependent assertions, no external I/O.
 8. **Explicit instruction**: implement this story following the ADR guidelines, respect the manifest rules, stay within the story's Out of Scope boundaries. Write clean, doc-commented public APIs.
 
 The agent should:
@@ -200,11 +201,11 @@ is editing a data file. Read the story's acceptance criteria and make the specif
 changes to the data file directly. Note which values were changed and what they
 changed from/to.
 
-### Visual/Feel stories
+### API/Contract stories
 
-Spawn `gameplay-programmer` to implement the code/animation calls. Note that
-Visual/Feel acceptance criteria cannot be auto-verified — the "does it feel right?"
-check happens in `/story-done` via manual confirmation.
+Spawn `api-specialist` to implement the endpoint/controller and its contract test.
+Contract stories are auto-verifiable via endpoint/contract tests — assert request
+validation, response shape, status codes, and error paths in `tests/integration/`.
 
 ---
 
@@ -215,12 +216,11 @@ The test requirement was included in the Phase 4 programmer agent brief (item 7)
 | Story Type | Required Evidence | Notes |
 |---|---|---|
 | **Logic** | Automated unit test at path from story's Test Evidence section | BLOCKING — included in Phase 4 agent brief |
-| **Integration** | Integration test OR documented playtest record | BLOCKING — included in Phase 4 agent brief |
-| **Visual/Feel** | Evidence doc at `production/qa/evidence/[slug]-evidence.md` | ADVISORY — note in Phase 6 summary |
-| **UI** | Manual walkthrough doc or interaction test | ADVISORY — note in Phase 6 summary |
+| **Integration** | Integration test OR documented load/soak record | BLOCKING — included in Phase 4 agent brief |
+| **API/Contract** | Endpoint/contract test at path from story's Test Evidence section | BLOCKING — included in Phase 4 agent brief |
 | **Config/Data** | None — smoke check serves as evidence | N/A |
 
-For Visual/Feel and UI stories, include in the Phase 6 summary: "Manual evidence required at `production/qa/evidence/[slug]-evidence.md` before this story can be fully closed."
+For load/soak-validated Integration stories, include in the Phase 6 summary: "Load/soak evidence required at `production/qa/evidence/[slug]-evidence.md` before this story can be fully closed."
 
 ---
 
@@ -232,7 +232,7 @@ After the programmer agent(s) complete, collect:
 - Test file created (path and number of test functions written)
 - Any deviations from the story's Out of Scope boundary (flag these)
 - Any questions or blockers the agent surfaced
-- Any engine-specific risks the specialist flagged
+- Any stack-specific risks the specialist flagged
 
 Present a concise implementation summary:
 
@@ -246,10 +246,10 @@ Present a concise implementation summary:
 **Acceptance criteria covered**:
 - [x] [criterion] — implemented in [file:function]
 - [x] [criterion] — covered by test [test_name]
-- [ ] [criterion] — DEFERRED: requires playtest (Visual/Feel)
+- [ ] [criterion] — DEFERRED: requires load/soak validation (Integration)
 
 **Deviations from scope**: [None] or [list files touched outside story boundary]
-**Engine risks flagged**: [None] or [specialist finding]
+**Stack risks flagged**: [None] or [specialist finding]
 **Blockers**: [None] or [describe]
 
 **Before running `/story-done`:** run your test suite locally and confirm the tests you wrote pass. `/story-done` will re-run them automatically, but a failing test discovered there means returning to implementation context.
@@ -267,7 +267,7 @@ Silently append to `production/session-state/active.md`:
 ## Session Extract — /dev-story [date]
 - Story: [story-path] — [story title]
 - Files changed: [comma-separated list]
-- Test written: [path, or "None — Visual/Feel/Config story"]
+- Test written: [path, or "None — Config/Data story"]
 - Blockers: [None, or description]
 - Next: /code-review [files] then /story-done [story-path]
 ```
@@ -299,7 +299,7 @@ Common blockers:
 
 - **File writes are delegated** — all source code, test files, and evidence docs are written by sub-agents spawned via Task. Each sub-agent enforces the "May I write to [path]?" protocol individually. This orchestrator does not write files directly.
 - **Load before implementing** — do not start coding until all context is loaded
-  (story, TR-ID, ADR, manifest, engine prefs). Incomplete context produces code
+  (story, TR-ID, ADR, manifest, stack prefs). Incomplete context produces code
   that drifts from design.
 - **The ADR is the law** — implementation must follow the ADR's Implementation
   Guidelines. If the guidelines conflict with what seems "better," flag it in the
@@ -310,8 +310,8 @@ Common blockers:
   Shall I proceed or create a separate story?"
 - **Test is not optional for Logic/Integration** — do not mark implementation
   complete without the test file existing
-- **Visual/Feel criteria are deferred, not skipped** — mark them as DEFERRED
-  in the summary; they will be manually verified in `/story-done`
+- **Load/soak-validated criteria are deferred, not skipped** — mark them as DEFERRED
+  in the summary; they will be verified against load/soak evidence in `/story-done`
 - **Ask before large structural decisions** — if the story requires an
   architectural pattern not covered by the ADR, surface it before implementing:
   "The ADR doesn't specify how to handle [case]. My plan is [X]. Proceed?"

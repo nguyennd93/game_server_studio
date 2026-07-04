@@ -1,6 +1,6 @@
 ---
 name: team-live-ops
-description: "Orchestrate the live-ops team for post-launch content planning: coordinates live-ops-designer, economy-designer, analytics-engineer, community-manager, writer, and narrative-director to design and plan a season, event, or live content update."
+description: "Orchestrate the live-ops team for post-launch content planning: coordinates game-designer, game-designer, devops-engineer, and devops-engineer to design and plan a season, event, or live content update for the game server service."
 argument-hint: "[season name or event description] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Task, AskUserQuestion, TodoWrite
@@ -25,51 +25,47 @@ The user must approve before moving to the next phase.
 
 Modes:
 - `full` — spawn all director and lead gates as described
-- `lean` — skip director gates unless they are PHASE-GATE type (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE, AD-PHASE-GATE)
+- `lean` — skip director gates unless they are PHASE-GATE type (TD-PHASE-GATE, PR-PHASE-GATE)
 - `solo` — skip all director gate spawning entirely; run the skill without any agent gates
 
 Store the resolved mode for use in all subsequent phases.
 
 ## Team Composition
-- **live-ops-designer** — Season structure, event cadence, retention mechanics, battle pass
-- **economy-designer** — Live economy balance, store rotation, currency pricing, pity timers
-- **analytics-engineer** — Success metrics, A/B test design, event tracking, dashboard specs
-- **community-manager** — Player-facing announcements, event descriptions, seasonal messaging
-- **narrative-director** — Seasonal narrative theme, story arc, world event framing
-- **writer** — Event descriptions, reward item names, seasonal flavor text, announcement copy
+- **game-designer** — Season structure, event cadence, retention mechanics, battle pass
+- **game-designer** — Live economy balance, store rotation, currency pricing, pity timers
+- **devops-engineer** — Success metrics, A/B test design, event tracking, dashboard specs
+- **devops-engineer** — Player-facing announcements, event descriptions, seasonal messaging, rollout coordination
 
 ## How to Delegate
 
 Use the Task tool to spawn each team member as a subagent:
-- `subagent_type: live-ops-designer` — Season/event structure and retention mechanics
-- `subagent_type: economy-designer` — Live economy balance and reward pricing
-- `subagent_type: analytics-engineer` — Success metrics, A/B tests, event instrumentation
-- `subagent_type: community-manager` — Player-facing communication and messaging
-- `subagent_type: narrative-director` — Seasonal theme and narrative framing
-- `subagent_type: writer` — All player-facing text: event descriptions, item names, copy
+- `subagent_type: game-designer` — Season/event structure and retention mechanics
+- `subagent_type: game-designer` — Live economy balance and reward pricing
+- `subagent_type: devops-engineer` — Success metrics, A/B tests, event instrumentation
+- `subagent_type: devops-engineer` — Player-facing communication and messaging
 
 Always provide full context in each agent's prompt (game concept path, existing season docs, ethics policy path, current economy state). Launch independent agents in parallel where the pipeline allows it (Phases 3 and 4 can run simultaneously).
 
 ## Pipeline
 
 ### Phase 1: Season/Event Scoping
-Delegate to **live-ops-designer**:
+Delegate to **game-designer**:
 - Define the season or event: type (seasonal, limited-time event, challenge), duration, theme direction
-- Outline the content list: what's new (modes, items, challenges, story beats)
+- Outline the content list: what's new (modes, items, challenges, rule changes)
 - Define the retention hook: what brings players back daily/weekly during this season
 - Identify resource budget: how much new content needs to be created vs. reused
 - Output: season brief with scope, content list, and retention mechanic overview
 
-### Phase 2: Narrative Theme
-Delegate to **narrative-director**:
+### Phase 2: Season Theme
+Delegate to **game-designer**:
 - Read the season brief from Phase 1
-- Design the seasonal narrative theme: how does this event connect to the game world?
-- Define the central story hook players will discover during the event
-- Identify which existing lore threads this season can advance
-- Output: narrative framing document (theme, story hook, lore connections)
+- Design the seasonal theme: how the season's content and progression tie together
+- Define the central engagement hook players pursue during the event
+- Identify which existing systems and content this season builds on
+- Output: season framing document (theme, engagement hook, system connections)
 
 ### Phase 3: Economy Design (parallel with Phase 2 if theme is clear)
-Delegate to **economy-designer**:
+Delegate to **game-designer**:
 - Read the season brief and existing economy rules from `design/live-ops/economy-rules.md`
 - Design the reward track: free tier progression, premium tier value proposition
 - Plan the in-season economy: seasonal currency, store rotation, pricing
@@ -78,22 +74,22 @@ Delegate to **economy-designer**:
 - Output: economy design doc with reward tables, pricing, and currency flow
 
 ### Phase 4: Analytics and Success Metrics (parallel with Phase 3)
-Delegate to **analytics-engineer**:
+Delegate to **devops-engineer**:
 - Read the season brief
 - Define success metrics: participation rate target, retention lift target, battle pass completion rate
 - Design any A/B tests to run during the season (e.g., different reward cadences)
 - Specify new telemetry events needed for this season's content
 - Output: analytics plan with success criteria and instrumentation requirements
 
-### Phase 5: Content Writing (parallel)
-Delegate in parallel:
-- **narrative-director** (if needed): Write any in-game narrative text (cutscene scripts, NPC dialogue, world event descriptions) for the season
-- **writer**: Write all player-facing text — event names, reward item descriptions, challenge objective text, seasonal flavor text
-- Both should read the narrative framing doc from Phase 2
+### Phase 5: Content Configuration (parallel)
+Delegate to **game-designer**:
+- Author all player-facing text — event names, reward item descriptions, challenge objective text, seasonal flavor text
+- Define the event/reward configuration data that backs the season
+- Read the season framing doc from Phase 2
 
 ### Phase 6: Player Communication Plan
-Delegate to **community-manager**:
-- Read the season brief, economy design, and narrative framing
+Delegate to **devops-engineer**:
+- Read the season brief, economy design, and season framing
 - Draft the season launch announcement (tone, key highlights, platform-specific versions)
 - Plan the communication cadence: pre-launch teaser, launch day post, mid-season reminder, final week FOMO push
 - Draft known-issues section placeholder for day-1 patch notes
@@ -102,10 +98,10 @@ Delegate to **community-manager**:
 ### Phase 7: Review and Sign-off
 Collect outputs from all phases and present a consolidated season plan:
 - Season brief (Phase 1)
-- Narrative framing (Phase 2)
+- Season framing (Phase 2)
 - Economy design and reward tables (Phase 3)
 - Analytics plan and success metrics (Phase 4)
-- Written content inventory (Phase 5)
+- Content configuration inventory (Phase 5)
 - Communication calendar (Phase 6)
 
 Present a summary to the user with:
@@ -114,7 +110,7 @@ Present a summary to the user with:
 - **Analytics readiness**: are success criteria defined and instrumented?
 - **Ethics review**: check the Phase 3 economy design against `design/live-ops/ethics-policy.md`
   - If the file does not exist: flag "ETHICS REVIEW SKIPPED: `design/live-ops/ethics-policy.md` not found. Economy design was not reviewed against an ethics policy. Recommend creating one before production begins." Include this flag in the season design output document. Add to next steps: create `design/live-ops/ethics-policy.md`.
-  - If the file exists and a violation is found: flag "ETHICS FLAG: [element] in Phase 3 economy design violates [policy rule]. Approval is blocked until this is resolved." Do NOT issue a COMPLETE verdict or write output documents. Use `AskUserQuestion` with options: revise economy design / override with documented rationale / cancel. If user chooses to revise: re-spawn economy-designer to produce a corrected design, then return to Phase 7 review. If user selects Cancel: end with Verdict: BLOCKED — "Live ops design cancelled due to unresolved ethics violation. Resolve the flagged issues and re-run /team-live-ops."
+  - If the file exists and a violation is found: flag "ETHICS FLAG: [element] in Phase 3 economy design violates [policy rule]. Approval is blocked until this is resolved." Do NOT issue a COMPLETE verdict or write output documents. Use `AskUserQuestion` with options: revise economy design / override with documented rationale / cancel. If user chooses to revise: re-spawn game-designer to produce a corrected design, then return to Phase 7 review. If user selects Cancel: end with Verdict: BLOCKED — "Live ops design cancelled due to unresolved ethics violation. Resolve the flagged issues and re-run /team-live-ops."
 - **Open questions**: decisions still needed before production begins
 
 Ask the user to approve the season plan before delegating to production teams. Issue the COMPLETE verdict only after the user approves and no unresolved ethics violations remain. If an ethics violation is unresolved, end with Verdict: **BLOCKED**.

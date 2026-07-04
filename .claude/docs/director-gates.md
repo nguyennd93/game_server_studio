@@ -4,8 +4,9 @@ This document defines the standard gate prompts for all director and lead review
 across every workflow stage. Skills reference gate IDs from this document instead
 of embedding full prompts inline — eliminating drift when prompts need updating.
 
-**Scope**: All 7 production stages (Concept → Release), all 3 Tier 1 directors,
-all key Tier 2 leads. Any skill, team orchestrator, or workflow may invoke these gates.
+**Scope**: All 7 production stages (Concept → Release), all 3 Tier 1 directors
+(game-designer, technical-director, technical-director), all key Tier 2 leads. Any skill,
+team orchestrator, or workflow may invoke these gates.
 
 ---
 
@@ -14,7 +15,7 @@ all key Tier 2 leads. Any skill, team orchestrator, or workflow may invoke these
 In any skill, replace an inline director prompt with a reference:
 
 ```
-Spawn `creative-director` via Task using gate **CD-PILLARS** from
+Spawn `game-designer` via Task using gate **GD-PILLARS** from
 `.claude/docs/director-gates.md`.
 ```
 
@@ -57,7 +58,7 @@ Before spawning gate [GATE-ID]:
 
 Apply the resolved mode:
 - solo → skip all gates. Note: "[GATE-ID] skipped — Solo mode"
-- lean → skip unless this is a PHASE-GATE (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE, AD-PHASE-GATE)
+- lean → skip unless this is a PHASE-GATE (GD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE)
          Note: "[GATE-ID] skipped — Lean mode"
 - full → spawn as normal
 ```
@@ -73,7 +74,7 @@ Apply the resolved mode:
 
 Apply the resolved mode:
 - `solo` → **skip all gates**. Note in output: `[GATE-ID] skipped — Solo mode`
-- `lean` → **skip unless this is a PHASE-GATE** (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE, AD-PHASE-GATE). Note: `[GATE-ID] skipped — Lean mode`
+- `lean` → **skip unless this is a PHASE-GATE** (GD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE). Note: `[GATE-ID] skipped — Lean mode`
 - `full` → spawn as normal
 
 ```
@@ -122,13 +123,13 @@ For phase gates, record in `docs/architecture/architecture.md` or
 
 ---
 
-## Tier 1 — Creative Director Gates
+## Tier 1 — Game Designer Gates
 
-Agent: `creative-director` | Model tier: Opus | Domain: Vision, pillars, player experience
+Agent: `game-designer` | Model tier: Opus | Domain: Vision, pillars, player experience
 
 ---
 
-### CD-PILLARS — Pillar Stress Test
+### GD-PILLARS — Pillar Stress Test
 
 **Trigger**: After game pillars and anti-pillars are defined (brainstorm Phase 4,
 or any time pillars are revised)
@@ -151,7 +152,7 @@ or any time pillars are revised)
 
 ---
 
-### CD-GDD-ALIGN — GDD Pillar Alignment Check
+### GD-GDD-ALIGN — GDD Pillar Alignment Check
 
 **Trigger**: After a system GDD is authored (design-system, quick-design, or any
 workflow that produces a GDD)
@@ -173,7 +174,7 @@ workflow that produces a GDD)
 
 ---
 
-### CD-SYSTEMS — Systems Decomposition Vision Check
+### GD-SYSTEMS — Systems Decomposition Vision Check
 
 **Trigger**: After the systems index is written by `/map-systems` — validates the
 complete system set before GDD authoring begins
@@ -199,52 +200,29 @@ complete system set before GDD authoring begins
 
 ---
 
-### CD-NARRATIVE — Narrative Consistency Check
+### GD-LOOP-VALIDATION — Core Loop Validation
 
-**Trigger**: After narrative GDDs, lore documents, dialogue specs, or world-building
-documents are authored (team-narrative, design-system for story systems, writer
-deliverables)
-
-**Context to pass**:
-- Document file path(s)
-- Game pillars
-- Narrative direction brief or tone guide (if exists at `design/narrative/`)
-- Any existing lore that the new document references
-
-**Prompt**:
-> "Review this narrative content for consistency with the game's pillars and
-> established world rules. Does the tone match the game's established voice? Are
-> there contradictions with existing lore or world-building? Does the content serve
-> the player experience pillar? Return APPROVE, CONCERNS [specific inconsistencies],
-> or REJECT [contradictions that break world coherence]."
-
-**Verdicts**: APPROVE / CONCERNS / REJECT
-
----
-
-### CD-PLAYTEST — Player Experience Validation
-
-**Trigger**: After playtest reports are generated (`/playtest-report`), or after
-any session that produces player feedback
+**Trigger**: After a soak/load run or end-to-end server-loop exercise produces
+data about the game loop (`/soak-test`, `/vertical-slice`)
 
 **Context to pass**:
-- Playtest report file path
+- Soak/load report or vertical-slice report file path
 - Game pillars and core fantasy statement
 - The specific hypothesis being tested
 
 **Prompt**:
-> "Review this playtest report against the game's design pillars and core fantasy.
-> Is the player experience matching the intended fantasy? Are there systematic issues
-> that represent pillar drift — mechanics that feel fine in isolation but undermine
-> the intended experience? Return APPROVE (core fantasy is landing), CONCERNS [gaps
-> between intended and actual experience], or REJECT [core fantasy is not present —
-> redesign needed before further playtesting]."
+> "Review this core-loop validation against the game's design pillars and core
+> fantasy. Does the authoritative game loop deliver the intended experience? Are
+> there systematic issues that represent pillar drift — rules that behave fine in
+> isolation but undermine the intended experience at scale? Return APPROVE (core
+> fantasy is landing), CONCERNS [gaps between intended and actual experience], or
+> REJECT [core fantasy is not present — redesign needed before further validation]."
 
 **Verdicts**: APPROVE / CONCERNS / REJECT
 
 ---
 
-### CD-PHASE-GATE — Creative Readiness at Phase Transition
+### GD-PHASE-GATE — Design Readiness at Phase Transition
 
 **Trigger**: Always at `/gate-check` — spawn in parallel with TD-PHASE-GATE and PR-PHASE-GATE
 
@@ -255,7 +233,7 @@ any session that produces player feedback
 
 **Prompt**:
 > "Review the current project state for [target phase] gate readiness from a
-> creative direction perspective. Are the game pillars faithfully represented in
+> game-design perspective. Are the game pillars faithfully represented in
 > all design artifacts? Does the current state preserve the core fantasy? Are there
 > any design decisions across GDDs or architecture that compromise the intended
 > player experience? Return READY, CONCERNS [list], or NOT READY [blockers]."
@@ -307,17 +285,18 @@ sound before teams invest in writing GDDs against it
 
 **Context to pass**:
 - Concept's core loop description
-- Platform target
-- Engine choice (or "undecided")
+- Scale/latency target
+- Server stack choice (transport, datastore, framework — or "undecided")
 - List of identified technical risks
 
 **Prompt**:
-> "Review these technical risks for a [genre] game targeting [platform] using
-> [engine or 'undecided engine']. Flag any HIGH risk items that could invalidate
-> the concept as described, any risks that are engine-specific and should influence
-> the engine choice, and any risks that are commonly underestimated by solo
-> developers. Return VIABLE (risks are manageable), CONCERNS [list with mitigation
-> suggestions], or HIGH RISK [blockers that require concept or scope revision]."
+> "Review these technical risks for a [genre] game server targeting [scale/latency]
+> on Node.js/TypeScript with [stack or 'undecided stack']. Flag any HIGH risk items
+> that could invalidate the concept as described, any risks that are stack-specific
+> and should influence the library choices, and any risks that are commonly
+> underestimated by small teams. Return VIABLE (risks are manageable), CONCERNS
+> [list with mitigation suggestions], or HIGH RISK [blockers that require concept
+> or scope revision]."
 
 **Verdicts**: VIABLE / CONCERNS / HIGH RISK
 
@@ -353,37 +332,37 @@ it is marked Accepted
 
 **Context to pass**:
 - ADR file path
-- Engine version and knowledge gap risk level for the domain
+- Runtime/library version and knowledge gap risk level for the domain
 - Related ADRs (if any)
 
 **Prompt**:
 > "Review this Architecture Decision Record. Does it have a clear problem statement
 > and rationale? Are the rejected alternatives genuinely considered? Does the
-> Consequences section acknowledge the trade-offs honestly? Is the engine version
-> stamped? Are post-cutoff API risks flagged? Does it link to the GDD requirements
-> it covers? Return APPROVE, CONCERNS [specific gaps], or REJECT [the decision is
-> underspecified or makes unsound technical assumptions]."
+> Consequences section acknowledge the trade-offs honestly? Is the runtime/library
+> version stamped? Are post-cutoff API risks flagged? Does it link to the GDD
+> requirements it covers? Return APPROVE, CONCERNS [specific gaps], or REJECT [the
+> decision is underspecified or makes unsound technical assumptions]."
 
 **Verdicts**: APPROVE / CONCERNS / REJECT
 
 ---
 
-### TD-ENGINE-RISK — Engine Version Risk Review
+### TD-RUNTIME-RISK — Runtime/Library Version Risk Review
 
-**Trigger**: When making architecture decisions that touch post-cutoff engine APIs,
-or before finalizing any engine-specific implementation approach
+**Trigger**: When making architecture decisions that touch post-cutoff runtime or
+library APIs, or before finalizing any version-specific implementation approach
 
 **Context to pass**:
 - The specific API or feature being used
-- Engine version and LLM knowledge cutoff (from `docs/engine-reference/[engine]/VERSION.md`)
+- Runtime/library version and LLM knowledge cutoff (from `docs/engine-reference/nodejs/VERSION.md`)
 - Relevant excerpt from breaking-changes or deprecated-apis docs
 
 **Prompt**:
-> "Review this engine API usage against the version reference. Is this API present
-> in [engine version]? Has its signature, behaviour, or namespace changed since the
-> LLM knowledge cutoff? Are there known deprecations or post-cutoff alternatives?
-> Return APPROVE (safe to use as described), CONCERNS [verify before implementing],
-> or REJECT [API has changed — provide corrected approach]."
+> "Review this runtime/library API usage against the version reference. Is this API
+> present in [runtime/library version]? Has its signature, behaviour, or module path
+> changed since the LLM knowledge cutoff? Are there known deprecations or post-cutoff
+> alternatives? Return APPROVE (safe to use as described), CONCERNS [verify before
+> implementing], or REJECT [API has changed — provide corrected approach]."
 
 **Verdicts**: APPROVE / CONCERNS / REJECT
 
@@ -391,20 +370,20 @@ or before finalizing any engine-specific implementation approach
 
 ### TD-PHASE-GATE — Technical Readiness at Phase Transition
 
-**Trigger**: Always at `/gate-check` — spawn in parallel with CD-PHASE-GATE and PR-PHASE-GATE
+**Trigger**: Always at `/gate-check` — spawn in parallel with GD-PHASE-GATE and PR-PHASE-GATE
 
 **Context to pass**:
 - Target phase name
 - Architecture document path (if exists)
-- Engine reference path
+- Runtime reference path (`docs/engine-reference/nodejs/VERSION.md`)
 - ADR list
 
 **Prompt**:
 > "Review the current project state for [target phase] gate readiness from a
 > technical direction perspective. Is the architecture sound for this phase? Are
-> all high-risk engine domains addressed? Are performance budgets realistic and
-> documented? Are Foundation-layer decisions complete enough to begin implementation?
-> Return READY, CONCERNS [list], or NOT READY [blockers]."
+> all high-risk runtime/library domains addressed? Are performance budgets realistic
+> and documented? Are Foundation-layer decisions complete enough to begin
+> implementation? Return READY, CONCERNS [list], or NOT READY [blockers]."
 
 **Verdicts**: READY / CONCERNS / NOT READY
 
@@ -412,7 +391,7 @@ or before finalizing any engine-specific implementation approach
 
 ## Tier 1 — Producer Gates
 
-Agent: `producer` | Model tier: Opus | Domain: Scope, timeline, dependencies, production risk
+Agent: `technical-director` | Model tier: Opus | Domain: Scope, timeline, dependencies, production risk
 
 ---
 
@@ -517,7 +496,7 @@ is invoked
 
 ### PR-PHASE-GATE — Production Readiness at Phase Transition
 
-**Trigger**: Always at `/gate-check` — spawn in parallel with CD-PHASE-GATE and TD-PHASE-GATE
+**Trigger**: Always at `/gate-check` — spawn in parallel with GD-PHASE-GATE and TD-PHASE-GATE
 
 **Context to pass**:
 - Target phase name
@@ -531,86 +510,6 @@ is invoked
 > size? Are dependencies properly ordered so the team can actually execute in
 > sequence? Are there milestone or sprint risks that could derail the phase within
 > the first two sprints? Return READY, CONCERNS [list], or NOT READY [blockers]."
-
-**Verdicts**: READY / CONCERNS / NOT READY
-
----
-
-## Tier 1 — Art Director Gates
-
-Agent: `art-director` | Model tier: Sonnet | Domain: Visual identity, art bible, visual production readiness
-
----
-
-### AD-CONCEPT-VISUAL — Visual Identity Anchor
-
-**Trigger**: After game pillars are locked (brainstorm Phase 4), in parallel with CD-PILLARS
-
-**Context to pass**:
-- Game concept (elevator pitch, core fantasy, unique hook)
-- Full pillar set with names, definitions, and design tests
-- Target platform (if known)
-- Any reference games or visual touchstones mentioned by the user
-
-**Prompt**:
-> "Based on these game pillars and core concept, propose 2-3 distinct visual identity
-> directions. For each direction provide: (1) a one-line visual rule that could guide
-> all visual decisions (e.g., 'everything must move', 'beauty is in the decay'), (2)
-> mood and atmosphere targets, (3) shape language (sharp/rounded/organic/geometric
-> emphasis), (4) color philosophy (palette direction, what colors mean in this world).
-> Be specific — avoid generic descriptions. One direction should directly serve the
-> primary design pillar. Name each direction. Recommend which best serves the stated
-> pillars and explain why."
-
-**Verdicts**: CONCEPTS (multiple valid options — user selects) / STRONG (one direction clearly dominant) / CONCERNS (pillars don't provide enough direction to differentiate visual identity yet)
-
----
-
-### AD-ART-BIBLE — Art Bible Sign-Off
-
-**Trigger**: After the art bible is drafted (`/art-bible`), before asset production begins
-
-**Context to pass**:
-- Art bible path (`design/art/art-bible.md`)
-- Game pillars and core fantasy
-- Platform and performance constraints (from `.claude/docs/technical-preferences.md` if configured)
-- Visual identity anchor chosen during brainstorm (from `design/gdd/game-concept.md`)
-
-**Prompt**:
-> "Review this art bible for completeness and internal consistency. Does the color
-> system match the mood targets? Does the shape language follow from the visual
-> identity statement? Are the asset standards achievable within the platform
-> constraints? Does the character design direction give artists enough to work from
-> without over-specifying? Are there contradictions between sections? Would an
-> outsourcing team be able to produce assets from this document without additional
-> briefing? Return APPROVE (art bible is production-ready), CONCERNS [specific
-> sections needing clarification], or REJECT [fundamental inconsistencies that must
-> be resolved before asset production begins]."
-
-**Verdicts**: APPROVE / CONCERNS / REJECT
-
----
-
-### AD-PHASE-GATE — Visual Readiness at Phase Transition
-
-**Trigger**: Always at `/gate-check` — spawn in parallel with CD-PHASE-GATE, TD-PHASE-GATE, and PR-PHASE-GATE
-
-**Context to pass**:
-- Target phase name
-- List of all art/visual artifacts present (file paths)
-- Visual identity anchor from `design/gdd/game-concept.md` (if present)
-- Art bible path if it exists (`design/art/art-bible.md`)
-
-**Prompt**:
-> "Review the current project state for [target phase] gate readiness from a visual
-> direction perspective. Is the visual identity established and documented at the
-> level this phase requires? Are the right visual artifacts in place? Would visual
-> teams be able to begin their work without visual direction gaps that cause costly
-> rework later? Are there visual decisions that are being deferred past their latest
-> responsible moment? Return READY, CONCERNS [specific visual direction gaps that
-> could cause production rework], or NOT READY [visual blockers that must exist
-> before this phase can succeed — specify what artifact is missing and why it
-> matters at this stage]."
 
 **Verdicts**: READY / CONCERNS / NOT READY
 
@@ -635,11 +534,11 @@ Phase 7b), or when a new architectural pattern is proposed
 
 **Prompt**:
 > "Review this architecture for implementation feasibility. Flag: (a) any decisions
-> that would be difficult or impossible to implement with the stated engine and
-> language, (b) any missing interface definitions that programmers would need to
-> invent themselves, (c) any patterns that create avoidable technical debt or
-> that contradict standard [engine] idioms. Return FEASIBLE, CONCERNS [list], or
-> INFEASIBLE [blockers that make this architecture unimplementable as written]."
+> that would be difficult or impossible to implement in Node.js/TypeScript with the
+> chosen libraries, (b) any missing interface definitions that programmers would need
+> to invent themselves, (c) any patterns that create avoidable technical debt or
+> that contradict standard Node.js/TypeScript idioms. Return FEASIBLE, CONCERNS [list],
+> or INFEASIBLE [blockers that make this architecture unimplementable as written]."
 
 **Verdicts**: FEASIBLE / CONCERNS / INFEASIBLE
 
@@ -674,7 +573,7 @@ as part of `/code-review`
 
 **Context to pass**:
 - Story file path
-- Story type (Logic / Integration / Visual/Feel / UI / Config/Data)
+- Story type (Logic / Integration / API-Protocol / Load-Perf / Config-Data)
 - Acceptance criteria list (verbatim from the story)
 - The GDD requirement (TR-ID and text) the story covers
 
@@ -682,10 +581,11 @@ as part of `/code-review`
 > "Review this story's acceptance criteria for testability before it enters the
 > sprint. Are all criteria specific enough that a developer would know unambiguously
 > when they are done? For Logic-type stories: can every criterion be verified with
-> an automated test? For Integration stories: is each criterion observable in a
-> controlled test environment? Flag criteria that are too vague to implement
-> against, and flag criteria that require a full game build to test (mark these
-> DEFERRED, not BLOCKED). Return ADEQUATE (criteria are implementable as written),
+> an automated test? For Integration/API-Protocol stories: is each criterion
+> observable in a controlled test harness? Flag criteria that are too vague to
+> implement against, and flag criteria that require a full staging deployment or
+> sustained load to test (mark these DEFERRED, not BLOCKED). Return ADEQUATE
+> (criteria are implementable as written),
 > GAPS [specific criteria needing refinement], or INADEQUATE [criteria are too
 > vague — story must be revised before sprint inclusion]."
 
@@ -699,14 +599,14 @@ as part of `/code-review`
 done, or at `/gate-check` Production → Polish
 
 **Context to pass**:
-- List of implemented stories with story types (Logic / Integration / Visual / UI / Config)
+- List of implemented stories with story types (Logic / Integration / API-Protocol / Load-Perf / Config-Data)
 - Test file paths in `tests/`
 - GDD acceptance criteria for the system
 
 **Prompt**:
 > "Review the test coverage for these implementation stories. Are all Logic stories
 > covered by passing unit tests? Are Integration stories covered by integration
-> tests or documented playtests? Are the GDD acceptance criteria each mapped to at
+> tests or documented harness runs? Are the GDD acceptance criteria each mapped to at
 > least one test? Are there untested edge cases from the GDD Edge Cases section?
 > Return ADEQUATE (coverage meets standards), GAPS [specific missing tests], or
 > INADEQUATE [critical logic is untested — do not advance]."
@@ -715,46 +615,22 @@ done, or at `/gate-check` Production → Polish
 
 ---
 
-### ND-CONSISTENCY — Narrative Director Consistency Check
+### EC-BALANCE — Economy Designer Balance Review
 
-**Trigger**: After writer deliverables (dialogue, lore, item descriptions) are
-authored, or when a design decision has narrative implications
-
-**Context to pass**:
-- Document or content file path(s)
-- Narrative bible or tone guide path (if exists)
-- Relevant world-building rules
-- Character or faction profiles affected
-
-**Prompt**:
-> "Review this narrative content for internal consistency and adherence to
-> established world rules. Are character voices consistent with their established
-> profiles? Does the lore contradict any established facts? Is the tone consistent
-> with the game's narrative direction? Return APPROVE, CONCERNS [specific
-> inconsistencies to fix], or REJECT [contradictions that break the narrative
-> foundation]."
-
-**Verdicts**: APPROVE / CONCERNS / REJECT
-
----
-
-### AD-VISUAL — Art Director Visual Consistency Review
-
-**Trigger**: After art direction decisions are made, when new asset types are
-introduced, or when a tech art decision affects visual style
+**Trigger**: After economy/progression data or formulas are authored or changed,
+or when a design decision affects the resource economy
 
 **Context to pass**:
-- Art bible path (if exists at `design/art/art-bible.md`)
-- The specific asset type, style decision, or visual direction being reviewed
-- Reference images or style descriptions
-- Platform and performance constraints
+- Economy model or data file path(s)
+- Relevant GDD (economy/progression) and its Tuning Knobs
+- Sink/faucet inventory and current balance targets
 
 **Prompt**:
-> "Review this visual direction decision for consistency with the established art
-> style and production constraints. Does it match the art bible? Is it achievable
-> within the platform's performance budget? Are there asset pipeline implications
-> that create technical risk? Return APPROVE, CONCERNS [specific adjustments], or
-> REJECT [style violation or production risk that must be resolved first]."
+> "Review this economy change for internal consistency and balance. Do sinks and
+> faucets stay in equilibrium at the target progression rate? Are there degenerate
+> strategies or runaway loops? Are values traceable to a source formula or rationale?
+> Return APPROVE, CONCERNS [specific adjustments], or REJECT [balance break that must
+> be resolved first]."
 
 **Verdicts**: APPROVE / CONCERNS / REJECT
 
@@ -767,12 +643,11 @@ at `/gate-check`), spawn all agents simultaneously:
 
 ```
 Spawn in parallel (issue all Task calls before waiting for any result):
-1. creative-director  → gate CD-PHASE-GATE
+1. game-designer      → gate GD-PHASE-GATE
 2. technical-director → gate TD-PHASE-GATE
-3. producer           → gate PR-PHASE-GATE
-4. art-director       → gate AD-PHASE-GATE
+3. technical-director           → gate PR-PHASE-GATE
 
-Collect all four verdicts, then apply escalation rules:
+Collect all three verdicts, then apply escalation rules:
 - Any NOT READY / REJECT → overall verdict minimum FAIL
 - Any CONCERNS → overall verdict minimum CONCERNS
 - All READY / APPROVE → eligible for PASS (still subject to artifact checks)
@@ -784,9 +659,9 @@ Collect all four verdicts, then apply escalation rules:
 
 When a new gate is needed for a new skill or workflow:
 
-1. Assign a gate ID: `[DIRECTOR-PREFIX]-[DESCRIPTIVE-SLUG]`
-   - Prefixes: `CD-` `TD-` `PR-` `LP-` `QL-` `ND-` `AD-`
-   - Add new prefixes for new agents: `audio-director` → `AU-`, `ux-designer` → `UX-`
+1. Assign a gate ID: `[LEAD-PREFIX]-[DESCRIPTIVE-SLUG]`
+   - Prefixes: `GD-` `TD-` `PR-` `LP-` `QL-` `EC-`
+   - Add new prefixes for new agents: `security-engineer` → `SE-`, `devops-engineer` → `DO-`
 2. Add the gate under the appropriate director section with all five fields:
    Trigger, Context to pass, Prompt, Verdicts, and any special handling notes
 3. Reference it in skills by ID only — never copy the prompt text into the skill
@@ -797,10 +672,10 @@ When a new gate is needed for a new skill or workflow:
 
 | Stage | Required Gates | Optional Gates |
 |-------|---------------|----------------|
-| **Concept** | CD-PILLARS, AD-CONCEPT-VISUAL | TD-FEASIBILITY, PR-SCOPE |
-| **Systems Design** | TD-SYSTEM-BOUNDARY, CD-SYSTEMS, PR-SCOPE, CD-GDD-ALIGN (per GDD) | ND-CONSISTENCY, AD-VISUAL |
-| **Technical Setup** | TD-ARCHITECTURE, TD-ADR (per ADR), LP-FEASIBILITY, AD-ART-BIBLE | TD-ENGINE-RISK |
-| **Pre-Production** | PR-EPIC, QL-STORY-READY (per story), PR-SPRINT, all four PHASE-GATEs (via gate-check) | CD-PLAYTEST |
-| **Production** | LP-CODE-REVIEW (per story), QL-STORY-READY, PR-SPRINT (per sprint), QL-TEST-COVERAGE (per sprint close-out) | PR-MILESTONE, AD-VISUAL |
-| **Polish** | QL-TEST-COVERAGE, CD-PLAYTEST, PR-MILESTONE | AD-VISUAL |
-| **Release** | All four PHASE-GATEs (via gate-check) | QL-TEST-COVERAGE |
+| **Concept** | GD-PILLARS | TD-FEASIBILITY, PR-SCOPE |
+| **Systems Design** | TD-SYSTEM-BOUNDARY, GD-SYSTEMS, PR-SCOPE, GD-GDD-ALIGN (per GDD) | EC-BALANCE |
+| **Technical Setup** | TD-ARCHITECTURE, TD-ADR (per ADR), LP-FEASIBILITY | TD-RUNTIME-RISK |
+| **Pre-Production** | PR-EPIC, QL-STORY-READY (per story), PR-SPRINT, all three PHASE-GATEs (via gate-check) | GD-LOOP-VALIDATION |
+| **Production** | LP-CODE-REVIEW (per story), QL-STORY-READY, PR-SPRINT (per sprint), QL-TEST-COVERAGE (per sprint close-out) | PR-MILESTONE, EC-BALANCE |
+| **Polish** | QL-TEST-COVERAGE, GD-LOOP-VALIDATION, PR-MILESTONE | EC-BALANCE |
+| **Release** | All three PHASE-GATEs (via gate-check) | QL-TEST-COVERAGE |

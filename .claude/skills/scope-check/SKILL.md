@@ -82,7 +82,7 @@ Generated: [Date]
 1. **Cut**: [Items that should be removed to stay on schedule]
 2. **Defer**: [Items that can move to a future sprint/version]
 3. **Keep**: [Additions that are genuinely necessary]
-4. **Flag**: [Items that need a decision from producer/creative-director]
+4. **Flag**: [Items that need a decision from technical-director/technical-director]
 ```
 
 ---
@@ -96,7 +96,7 @@ Assign a canonical verdict based on net scope change:
 | ≤10% | **PASS** | On Track — within acceptable variance |
 | 10–25% | **CONCERNS** | Minor Creep — manageable with targeted cuts |
 | 25–50% | **FAIL** | Significant Creep — must cut or formally extend timeline |
-| >50% | **FAIL** | Out of Control — stop, re-plan, escalate to producer |
+| >50% | **FAIL** | Out of Control — stop, re-plan, escalate to technical-director |
 
 Output the verdict prominently:
 
@@ -113,7 +113,7 @@ After presenting the report, offer concrete follow-up:
 
 - **PASS** → no action required. Suggest re-running before next milestone.
 - **CONCERNS** → offer to identify the 2–3 additions with best cut ratio. Reference `/sprint-plan update` to formally re-scope.
-- **FAIL** → recommend escalating to producer. Reference `/sprint-plan update` for re-planning or `/estimate` to re-baseline timeline.
+- **FAIL** → recommend escalating to technical-director. Reference `/sprint-plan update` for re-planning or `/estimate` to re-baseline timeline.
 
 Always end with:
 > "Run `/scope-check [name]` again after cuts are made to verify the verdict improves."

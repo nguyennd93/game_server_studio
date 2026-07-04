@@ -3,13 +3,11 @@ paths:
   - "src/ui/**"
 ---
 
-# UI Code Rules
+# UI Code Rules — N/A (Server Project)
 
-- UI must NEVER own or directly modify game state — display only, use commands/events to request changes
-- All UI text must go through the localization system — no hardcoded user-facing strings
-- Support both keyboard/mouse AND gamepad input for all interactive elements
-- All animations must be skippable and respect user motion/accessibility preferences
-- UI sounds trigger through the audio event system, not directly
-- UI must never block the game thread
-- Scalable text and colorblind modes are mandatory, not optional
-- Test all screens at minimum and maximum supported resolutions
+This is a server-side (Node.js/TypeScript) backend project with no client, UI, or
+presentation layer. This rule is intentionally disabled and kept only so any path
+glob referencing it resolves without error.
+
+Player-facing rendering, input, and accessibility concerns live in a separate
+client repository, not in this server codebase.

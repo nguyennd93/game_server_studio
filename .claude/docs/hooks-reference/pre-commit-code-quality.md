@@ -14,19 +14,17 @@ values that should be data-driven.
 
 ```bash
 #!/bin/bash
-# Pre-commit hook: Code quality checks
-# Adapt the specific checks to your language and tooling
+# Pre-commit hook: Code quality checks (Node.js / TypeScript)
 
-CODE_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^src/')
+CODE_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^src/.*\.(ts|tsx|js|mjs)$')
 
 EXIT_CODE=0
 
 if [ -n "$CODE_FILES" ]; then
     for file in $CODE_FILES; do
-        # Check for hardcoded magic numbers in gameplay code
+        # Check for hardcoded magic numbers in server game logic
         if [[ "$file" == src/gameplay/* ]]; then
             # Look for numeric literals that are likely balance values
-            # Adjust the pattern for your language
             if grep -nE '(damage|health|speed|rate|chance|cost|duration)[[:space:]]*[:=][[:space:]]*[0-9]+' "$file"; then
                 echo "WARNING: $file may contain hardcoded gameplay values. Use data files."
                 # Warning only, not blocking
@@ -37,16 +35,14 @@ if [ -n "$CODE_FILES" ]; then
         if grep -nE '(TODO|FIXME|HACK)[^(]' "$file"; then
             echo "WARNING: $file has TODO/FIXME without owner tag. Use TODO(name) format."
         fi
-
-        # Run language-specific linter (uncomment appropriate line)
-        # For GDScript: gdlint "$file" || EXIT_CODE=1
-        # For C#: dotnet format --check "$file" || EXIT_CODE=1
-        # For C++: clang-format --dry-run -Werror "$file" || EXIT_CODE=1
     done
 
-    # Run unit tests for modified systems
-    # Uncomment and adapt for your test framework
-    # python -m pytest tests/unit/ -x --quiet || EXIT_CODE=1
+    # Type check and lint (strict TypeScript)
+    npm run typecheck --silent || EXIT_CODE=1
+    npx eslint $CODE_FILES || EXIT_CODE=1
+
+    # Run unit tests for modified systems (uncomment to enable)
+    # npm test --silent || EXIT_CODE=1
 fi
 
 exit $EXIT_CODE

@@ -1,6 +1,6 @@
 ---
 name: create-architecture
-description: "Guided, section-by-section authoring of the master architecture document for the game. Reads all GDDs, the systems index, existing ADRs, and the engine reference library to produce a complete architecture blueprint before any code is written. Engine-version-aware: flags knowledge gaps and validates decisions against the pinned engine version."
+description: "Guided, section-by-section authoring of the master architecture document for the game server. Reads all GDDs, the systems index, existing ADRs, and the runtime/stack reference library to produce a complete architecture blueprint before any code is written. Stack-version-aware: flags knowledge gaps and validates decisions against the pinned Node.js/library versions."
 argument-hint: "[focus-area: full | layers | data-flow | api-boundaries | adr-audit] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Bash, AskUserQuestion, Task
@@ -29,7 +29,7 @@ See `.claude/docs/director-gates.md` for the full check pattern.
 - **`layers`**: Focus on the system layer diagram only
 - **`data-flow`**: Focus on data flow between modules only
 - **`api-boundaries`**: Focus on API boundary definitions only
-- **`adr-audit`**: Audit existing ADRs for engine compatibility gaps only
+- **`adr-audit`**: Audit existing ADRs for runtime/stack compatibility gaps only
 
 ---
 
@@ -37,24 +37,24 @@ See `.claude/docs/director-gates.md` for the full check pattern.
 
 Before anything else, load the full project context in this order:
 
-### 0a. Engine Context (Critical)
+### 0a. Runtime/Stack Context (Critical)
 
-Read the engine reference library completely:
+Read the runtime/stack reference library completely:
 
-1. `docs/engine-reference/[engine]/VERSION.md`
-   → Extract: engine name, version, LLM cutoff, post-cutoff risk levels
-2. `docs/engine-reference/[engine]/breaking-changes.md`
+1. `docs/engine-reference/nodejs/VERSION.md`
+   → Extract: runtime name, Node.js/library versions, LLM cutoff, post-cutoff risk levels
+2. `docs/engine-reference/nodejs/breaking-changes.md`
    → Extract: all HIGH and MEDIUM risk changes
-3. `docs/engine-reference/[engine]/deprecated-apis.md`
+3. `docs/engine-reference/nodejs/deprecated-apis.md`
    → Extract: APIs to avoid
-4. `docs/engine-reference/[engine]/current-best-practices.md`
+4. `docs/engine-reference/nodejs/current-best-practices.md`
    → Extract: post-cutoff best practices that differ from training data
-5. All files in `docs/engine-reference/[engine]/modules/`
+5. All files in `docs/engine-reference/nodejs/modules/`
    → Extract: current API patterns per domain
 
-If no engine is configured, stop and prompt:
-> "No engine is configured. Run `/setup-engine` first. Architecture cannot be
-> written without knowing which engine and version you are targeting."
+If no runtime/stack is configured, stop and prompt:
+> "No runtime/stack is configured. Run `/setup-engine` first. Architecture cannot be
+> written without knowing which Node.js version and libraries you are targeting."
 
 ### 0b. Design Context + Technical Requirements Extraction
 
@@ -67,10 +67,10 @@ Read all approved design documents and extract technical requirements from each:
 4. **Every GDD in `design/gdd/`** — for each, extract technical requirements:
    - Data structures implied by the game rules
    - Performance constraints stated or implied
-   - Engine capabilities the system requires
+   - Runtime/library capabilities the system requires
    - Cross-system communication patterns (what talks to what, how)
-   - State that must persist (save/load implications)
-   - Threading or timing requirements
+   - State that must persist (Postgres/Redis implications)
+   - Concurrency (async, worker_threads) or timing requirements
 
 Build a **Technical Requirements Baseline** — a flat list of all extracted
 requirements across all GDDs, numbered `TR-[gdd-slug]-[NNN]`. This is the
@@ -100,12 +100,12 @@ List any ADRs found and their domains.
 Before proceeding, display a structured summary:
 
 ```
-## Engine Knowledge Gap Inventory
-Engine: [name + version]
+## Runtime/Stack Knowledge Gap Inventory
+Runtime: Node.js [version] + [libraries + versions]
 LLM Training Covers: up to approximately [version]
 Post-Cutoff Versions: [list]
 
-### HIGH RISK Domains (must verify against engine reference before deciding)
+### HIGH RISK Domains (must verify against runtime/stack reference before deciding)
 - [Domain]: [Key changes]
 
 ### MEDIUM RISK Domains (verify key APIs)
@@ -119,10 +119,10 @@ Post-Cutoff Versions: [list]
 ```
 
 Use `AskUserQuestion`:
-- Prompt: "One or more engine domains are HIGH RISK — the LLM's knowledge may be unreliable for these areas. Architectural recommendations in these domains should be cross-referenced with the engine docs before being acted on. How would you like to proceed?"
+- Prompt: "One or more runtime/library domains are HIGH RISK — the LLM's knowledge may be unreliable for these areas. Architectural recommendations in these domains should be cross-referenced with the runtime/stack docs before being acted on. How would you like to proceed?"
 - Options:
   - `[A] Proceed — flag HIGH RISK domains throughout the output`
-  - `[B] Let me check the engine reference first — pause here`
+  - `[B] Let me check the runtime/stack reference first — pause here`
   - `[C] Show me which domains are HIGH RISK and why`
 
 ---
@@ -130,20 +130,22 @@ Use `AskUserQuestion`:
 ## Phase 1: System Layer Mapping
 
 Map every system from `systems-index.md` into an architecture layer. The standard
-game architecture layers are:
+game-server architecture layers are:
 
 ```
 ┌─────────────────────────────────────────────┐
-│  PRESENTATION LAYER                         │  ← UI, HUD, menus, VFX, audio
+│  API / TRANSPORT LAYER                      │  ← REST/gRPC controllers, auth,
+│                                             │    session, realtime transport
 ├─────────────────────────────────────────────┤
-│  FEATURE LAYER                              │  ← gameplay systems, AI, quests
+│  FEATURE LAYER                              │  ← game systems, AI, matchmaking
 ├─────────────────────────────────────────────┤
-│  CORE LAYER                                 │  ← physics, input, combat, movement
+│  CORE LAYER                                 │  ← rules resolution, tick loop,
+│                                             │    combat/progression logic
 ├─────────────────────────────────────────────┤
-│  FOUNDATION LAYER                           │  ← engine integration, save/load,
-│                                             │    scene management, event bus
+│  FOUNDATION LAYER                           │  ← runtime services, persistence,
+│                                             │    config loading, event bus
 ├─────────────────────────────────────────────┤
-│  PLATFORM LAYER                             │  ← OS, hardware, engine API surface
+│  PLATFORM LAYER                             │  ← Node.js runtime, OS, infra APIs
 └─────────────────────────────────────────────┘
 ```
 
@@ -155,9 +157,9 @@ For each GDD system, ask:
 Present the proposed layer assignment and ask for approval before proceeding to
 the next section. Write the approved layer map immediately to the skeleton file.
 
-**Engine awareness check**: For each system assigned to the Core and Foundation
-layers, flag if it touches a HIGH or MEDIUM risk engine domain. Show the relevant
-engine reference excerpt inline.
+**Stack awareness check**: For each system assigned to the Core and Foundation
+layers, flag if it touches a HIGH or MEDIUM risk runtime/library domain. Show the relevant
+runtime/stack reference excerpt inline.
 
 ---
 
@@ -168,17 +170,17 @@ For each module defined in Phase 1, define ownership:
 - **Owns**: what data and state this module is solely responsible for
 - **Exposes**: what other modules may read or call
 - **Consumes**: what it reads from other modules
-- **Engine APIs used**: which specific engine classes/nodes/signals this module
-  calls directly (with version and risk level noted)
+- **Runtime/library APIs used**: which specific Node.js APIs or library
+  classes/functions this module calls directly (with version and risk level noted)
 
 Format as a table per layer, then as an ASCII dependency diagram.
 
-**Engine awareness check**: For every engine API listed, verify against the
+**Stack awareness check**: For every runtime/library API listed, verify against the
 relevant module reference doc. If an API is post-cutoff, flag it:
 
 ```
-⚠️  [ClassName.method()] — Godot 4.6 (post-cutoff, HIGH risk)
-    Verified against: docs/engine-reference/godot/modules/[domain].md
+⚠️  [module.method()] — Node.js 24 / [library] (post-cutoff, HIGH risk)
+    Verified against: docs/engine-reference/nodejs/modules/[domain].md
     Behaviour confirmed: [yes / NEEDS VERIFICATION]
 ```
 
@@ -190,16 +192,16 @@ Get user approval on the ownership map before writing.
 
 Define how data moves between modules during key game scenarios. Cover at minimum:
 
-1. **Frame update path**: Input → Core systems → State → Rendering
-2. **Event/signal path**: How systems communicate without tight coupling
-3. **Save/load path**: What state is serialised, which module owns serialisation
+1. **Request/tick path**: Request or tick → Core systems → State → Response/replication
+2. **Event path**: How systems communicate without tight coupling
+3. **Persistence path**: What state is written to Postgres/Redis, which module owns it
 4. **Initialisation order**: Which modules must boot before others
 
 Use ASCII sequence diagrams where helpful. For each data flow:
 - Name the data being transferred
-- Identify the producer and consumer
-- State whether this is synchronous call, signal/event, or shared state
-- Flag any data flows that cross thread boundaries
+- Identify the technical-director and consumer
+- State whether this is synchronous call, event, or shared state
+- Flag any data flows that cross async/worker_thread boundaries
 
 Get user approval per scenario before writing.
 
@@ -217,9 +219,9 @@ Define the public contracts between modules. For each boundary:
 Write in pseudocode or the project's actual language (from technical preferences).
 These become the contracts programmers implement against.
 
-**Engine awareness check**: If any interface uses engine-specific types (e.g.
-`Node`, `Resource`, `Signal` in Godot), flag the version and verify the type
-exists and has not changed signature in the target engine version.
+**Stack awareness check**: If any interface uses library-specific types (e.g.
+framework request/context types, ORM entities), flag the version and verify the type
+exists and has not changed signature in the target library version.
 
 ---
 
@@ -231,14 +233,14 @@ Phases 1-4 AND the Technical Requirements Baseline from Phase 0b.
 ### ADR Quality Check
 
 For each ADR:
-- [ ] Does it have an Engine Compatibility section?
-- [ ] Is the engine version recorded?
+- [ ] Does it have a Runtime/Stack Compatibility section?
+- [ ] Is the Node.js/library version recorded?
 - [ ] Are post-cutoff APIs flagged?
 - [ ] Does it have a "GDD Requirements Addressed" section?
 - [ ] Does it conflict with the layer/ownership decisions made in this session?
-- [ ] Is it still valid for the pinned engine version?
+- [ ] Is it still valid for the pinned Node.js/library versions?
 
-| ADR | Engine Compat | Version | GDD Linkage | Conflicts | Valid |
+| ADR | Stack Compat | Version | GDD Linkage | Conflicts | Valid |
 |-----|--------------|---------|-------------|-----------|-------|
 | ADR-0001: [title] | ✅/❌ | ✅/❌ | ✅/❌ | None/[conflict] | ✅/⚠️ |
 
@@ -282,7 +284,7 @@ but don't yet. Group by priority:
 - [e.g. "Inventory serialisation format"]
 
 **Can defer to implementation:**
-- [e.g. "Specific shader technique for water"]
+- [e.g. "Specific Redis key-eviction policy for session cache"]
 
 ---
 
@@ -305,11 +307,11 @@ The document structure:
 ## Document Status
 - Version: [N]
 - Last Updated: [date]
-- Engine: [name + version]
+- Runtime/Stack: Node.js [version] + [libraries]
 - GDDs Covered: [list]
 - ADRs Referenced: [list]
 
-## Engine Knowledge Gap Summary
+## Runtime/Stack Knowledge Gap Summary
 [Condensed from Phase 0d inventory — HIGH/MEDIUM risk domains and their implications]
 
 ## System Layer Map
@@ -414,7 +416,6 @@ List top 3 from Phase 6 in priority order. If fewer than 3 remain, list only wha
 > - [ ] Accept ADRs: [list Proposed ADR IDs that must be Accepted]
 > - [ ] Write ADRs: [list ADR IDs that must still be written]
 > - [ ] Run `/test-setup` — scaffolds `tests/unit/`, `tests/integration/`, CI workflow, and an example test file
-> - [ ] Run `/ux-design` — creates `design/ux/interaction-patterns.md` and `design/accessibility-requirements.md`
 >
 > Run `/gate-check [stage]` when all boxes are checked.
 
@@ -463,6 +464,5 @@ unsure, present 2-4 options with pros/cons before asking them to decide.
 - Run `/architecture-decision [title]` for each required ADR listed in Phase 6 — Foundation layer ADRs first
 - Run `/architecture-review` — bootstraps the Requirements Traceability Matrix and TR registry from the ADRs just written. Required before the Pre-Production gate.
 - Run `/test-setup` to scaffold `tests/unit/`, `tests/integration/`, CI workflow, and an example test (required for gate-check)
-- Run `/ux-design` to initialize `design/ux/interaction-patterns.md` and `design/accessibility-requirements.md` (required for gate-check)
 - Run `/create-control-manifest` once the required ADRs are written to produce the layer rules manifest
 - Run `/gate-check pre-production` when all required ADRs, `/test-setup`, and `/ux-design` are complete

@@ -1,7 +1,7 @@
 ---
 name: release-checklist
-description: "Generates a comprehensive pre-release validation checklist covering build verification, certification requirements, store metadata, and launch readiness."
-argument-hint: "[platform: pc|console|mobile|all]"
+description: "Generates a comprehensive pre-deployment validation checklist covering build verification, infrastructure readiness, rollout plan, and launch readiness."
+argument-hint: "[environment: staging|prod|all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write
 model: sonnet
@@ -11,14 +11,14 @@ model: sonnet
 
 ## Phase 1: Parse Arguments
 
-Read the argument for the target platform (`pc`, `console`, `mobile`, or `all`). If no platform is specified, default to `all`.
+Read the argument for the target environment (`staging`, `prod`, or `all`). If no environment is specified, default to `all`.
 
 ---
 
 ## Phase 2: Load Project Context
 
-- Read `CLAUDE.md` for project context, version information, and platform targets.
-- Read the current milestone from `production/milestones/` to understand what features and content should be included in this release.
+- Read `CLAUDE.md` for project context, version information, and deployment targets.
+- Read the current milestone from `production/milestones/` to understand what features and services should be included in this release.
 
 ---
 
@@ -38,7 +38,7 @@ Check for test results in any test output directories or CI logs if available.
 ## Phase 4: Generate the Release Checklist
 
 ```markdown
-## Release Checklist: [Version] -- [Platform]
+## Release Checklist: [Version] -- [Environment]
 Generated: [Date]
 
 ### Codebase Health
@@ -47,121 +47,96 @@ Generated: [Date]
 - HACK count: [N] ([list all -- these need review])
 
 ### Build Verification
-- [ ] Clean build succeeds on all target platforms
-- [ ] No compiler warnings (zero-warning policy)
-- [ ] All assets included and loading correctly
-- [ ] Build size within budget ([target size])
-- [ ] Build version number correctly set ([version])
+- [ ] `npm run build` succeeds cleanly
+- [ ] `npm run typecheck` (`tsc --noEmit`) passes with zero errors
+- [ ] `npm run lint` passes (zero-warning policy)
+- [ ] `npm test` green (all unit + integration suites)
+- [ ] Container image builds and starts successfully
+- [ ] Build version number / image tag correctly set ([version])
 - [ ] Build is reproducible from tagged commit
 
 ### Quality Gates
 - [ ] Zero S1 (Critical) bugs
-- [ ] Zero S2 (Major) bugs -- or documented exceptions with producer approval
-- [ ] All critical path features tested and signed off by QA
+- [ ] Zero S2 (Major) bugs -- or documented exceptions with technical-director approval
+- [ ] All critical path endpoints/services tested and signed off by QA
 - [ ] Performance within budgets:
-  - [ ] Target FPS met on minimum spec hardware
-  - [ ] Memory usage within budget
-  - [ ] Load times within budget
-  - [ ] No memory leaks over extended play sessions
+  - [ ] p99 request latency within budget
+  - [ ] Memory usage / GC within budget
+  - [ ] Throughput (requests/sec) meets target
+  - [ ] No memory leaks under sustained load
 - [ ] No regression from previous build
-- [ ] Soak test passed (4+ hours continuous play)
+- [ ] Load / soak test passed (sustained traffic over 4+ hours)
 
-### Content Complete
-- [ ] All placeholder assets replaced with final versions
-- [ ] All TODO/FIXME in content files resolved or documented
-- [ ] All player-facing text proofread
-- [ ] All text localization-ready (no hardcoded strings)
-- [ ] Audio mix finalized and approved
-- [ ] Credits complete and accurate
+### Release Content Complete
+- [ ] All TODO/FIXME in shipping code resolved or documented
+- [ ] All config values externalized (no hardcoded test/dev values)
+- [ ] All feature flags set to intended production values
+- [ ] API/service contracts versioned and documented
+- [ ] Changelog / patch notes drafted
 ```
 
-Add platform-specific sections based on the argument:
+Add environment-specific sections based on the argument:
 
-**For `pc`:**
+**For `staging`:**
 ```markdown
-### Platform Requirements: PC
-- [ ] Minimum and recommended specs verified and documented
-- [ ] Keyboard+mouse controls fully functional
-- [ ] Controller support tested (Xbox, PlayStation, generic)
-- [ ] Resolution scaling tested (1080p, 1440p, 4K, ultrawide)
-- [ ] Windowed, borderless, and fullscreen modes working
-- [ ] Graphics settings save and load correctly
-- [ ] Steam/Epic/GOG SDK integrated and tested
-- [ ] Achievements functional
-- [ ] Cloud saves functional
-- [ ] Steam Deck compatibility verified (if targeting)
+### Environment Requirements: Staging
+- [ ] Staging deploy succeeds from the release image
+- [ ] Database migrations apply cleanly on a staging DB snapshot
+- [ ] Health check and readiness endpoints return healthy
+- [ ] Smoke test suite passes against staging
+- [ ] Config/secrets resolve correctly from the staging store
+- [ ] Backward-compatible with the currently deployed schema (rolling deploy safe)
+- [ ] Redis / cache connectivity verified
+- [ ] Downstream service integrations reachable from staging
 ```
 
-**For `console`:**
+**For `prod`:**
 ```markdown
-### Platform Requirements: Console
-- [ ] TRC/TCR/Lotcheck requirements checklist complete
-- [ ] Platform-specific controller prompts display correctly
-- [ ] Suspend/resume works correctly
-- [ ] User switching handled properly
-- [ ] Network connectivity loss handled gracefully
-- [ ] Storage full scenario handled
-- [ ] Parental controls respected
-- [ ] Platform-specific achievement/trophy integration tested
-- [ ] First-party certification submission prepared
+### Environment Requirements: Production
+- [ ] Rollout strategy defined (rolling / blue-green / canary)
+- [ ] Database migration plan reviewed (forward + rollback tested)
+- [ ] Rollback plan documented and rehearsed (revert to previous image)
+- [ ] Auto-scaling / capacity provisioned for expected load
+- [ ] Health checks and readiness probes wired into the orchestrator
+- [ ] Graceful shutdown / connection draining verified
+- [ ] Secrets and prod config verified (no staging values leaking)
+- [ ] On-call rotation and alerting confirmed active
 ```
 
-**For `mobile`:**
+**Infrastructure and launch sections (all environments):**
 ```markdown
-### Platform Requirements: Mobile
-- [ ] App store guidelines compliance verified
-- [ ] All required device permissions justified and documented
-- [ ] Privacy policy linked and accurate
-- [ ] Data safety/nutrition labels completed
-- [ ] Touch controls tested on multiple screen sizes
-- [ ] Battery usage within acceptable range
-- [ ] Background behavior correct (pause, resume, terminate)
-- [ ] Push notification permissions handled correctly
-- [ ] In-app purchase flow tested (if applicable)
-- [ ] App size within store limits
-```
-
-**Store and launch sections (all platforms):**
-```markdown
-### Store / Distribution
-- [ ] Store page metadata complete and proofread
-  - [ ] Short description
-  - [ ] Long description
-  - [ ] Feature list
-  - [ ] System requirements (PC)
-- [ ] Screenshots up to date and per-platform resolution requirements met
-- [ ] Trailers up to date
-- [ ] Key art and capsule images current
-- [ ] Age rating obtained and configured:
-  - [ ] ESRB
-  - [ ] PEGI
-  - [ ] Other regional ratings as required
-- [ ] Legal notices, EULA, and privacy policy in place
+### Infrastructure / Deployment (AWS)
+- [ ] Container image published to the registry and immutable-tagged
+- [ ] Infrastructure-as-code changes reviewed and applied
+- [ ] Database migrations sequenced and reversible
+- [ ] Environment variables / secrets provisioned per environment
+- [ ] Load balancer / ingress health checks configured
+- [ ] Backup and restore procedure verified for the release
 - [ ] Third-party license attributions complete
-- [ ] Pricing configured for all regions
+- [ ] Data retention / privacy compliance verified
 
 ### Launch Readiness
-- [ ] Analytics / telemetry verified and receiving data
-- [ ] Crash reporting configured and dashboard accessible
+- [ ] Monitoring dashboards live and receiving metrics
+- [ ] Alerting configured for error rate, latency, and saturation thresholds
+- [ ] Log aggregation verified and searchable
 - [ ] Day-one patch prepared and tested (if needed)
 - [ ] On-call team schedule set for first 72 hours
-- [ ] Community launch announcements drafted
-- [ ] Press/influencer keys prepared for distribution
+- [ ] Live-ops / release announcement drafted
 - [ ] Support team briefed on known issues and FAQ
-- [ ] Rollback plan documented (if critical issues found post-launch)
+- [ ] Rollback plan documented (if critical issues found post-deploy)
 
 ### Go / No-Go: [READY / NOT READY]
 
 **Rationale:**
 [Summary of readiness assessment. List any blocking items that must be
-resolved before launch. If NOT READY, list the specific items that need
+resolved before deploy. If NOT READY, list the specific items that need
 resolution and estimated time to address them.]
 
 **Sign-offs Required:**
 - [ ] QA Lead
 - [ ] Technical Director
 - [ ] Producer
-- [ ] Creative Director
+- [ ] Release Manager
 ```
 
 ---

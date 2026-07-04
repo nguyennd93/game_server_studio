@@ -78,8 +78,8 @@ interfaces: []
 # interfaces:
 #   - contract: damage_delivery
 #     status: active
-#     pattern: signal          # how the producer notifies consumers
-#     producer: combat-system
+#     pattern: signal          # how the technical-director notifies consumers
+#     technical-director: combat-system
 #     consumers:
 #       - health-system        # receives damage_dealt signal, applies to health
 #       - ui-system            # receives damage_dealt signal, shows damage number

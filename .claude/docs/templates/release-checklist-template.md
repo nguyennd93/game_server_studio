@@ -1,4 +1,4 @@
-# Release Checklist: [Version] -- [Platform]
+# Release Checklist: [Version] -- [Service / Environment]
 
 **Release Date**: [Target Date]
 **Release Manager**: [Name]
@@ -8,13 +8,13 @@
 
 ## Build Verification
 
-- [ ] Clean build succeeds on all target platforms
-- [ ] No compiler warnings (zero-warning policy)
+- [ ] Clean build succeeds on all target environments (staging, production)
+- [ ] `tsc --noEmit` passes with zero errors (strict mode); no lint warnings
 - [ ] Build version number set correctly: `[version]`
-- [ ] Build is reproducible from tagged commit: `[commit hash]`
-- [ ] Build size within budget: [actual] / [budget]
-- [ ] All assets included and loading correctly
-- [ ] No debug/development features enabled in release build
+- [ ] Build/image is reproducible from tagged commit: `[commit hash]`
+- [ ] Dependency lockfile committed; no unpinned or vulnerable dependencies (audit clean)
+- [ ] All config, schema migrations, and seed data included and loading correctly
+- [ ] No debug/development features or verbose logging enabled in release build
 
 ---
 
@@ -35,60 +35,44 @@
 - [ ] Edge case testing complete
 
 ### Performance
-- [ ] Target FPS met on minimum spec: [actual] / [target] FPS
-- [ ] Memory usage within budget: [actual] / [budget] MB
-- [ ] Load times within budget: [actual] / [target] seconds
-- [ ] No memory leaks over extended play (soak test)
-- [ ] No frame drops below [threshold] in normal gameplay
+- [ ] Tick rate held under load: [actual] / [target] ms per tick
+- [ ] Request latency within budget: p99 [actual] / [target] ms
+- [ ] Throughput target met: [actual] / [target] concurrent sessions (or req/s)
+- [ ] Memory usage within budget: [actual] / [budget] MB per instance
+- [ ] No memory/handle leaks over extended run (soak test)
 
 ---
 
-## Content Complete
+## Data & Config Complete
 
-- [ ] All placeholder assets replaced with final versions
-- [ ] All player-facing text proofread
-- [ ] All text localization-ready (no hardcoded strings)
-- [ ] Localization complete for: [list locales]
-- [ ] Audio mix finalized and approved
-- [ ] Credits complete and accurate
-- [ ] Legal notices and third-party attributions complete
+- [ ] All balance/config data finalized (no placeholder values)
+- [ ] Schema migrations reviewed, reversible, and tested against a prod-like dataset
+- [ ] Backward/forward compatibility verified for wire protocol and persisted data
+- [ ] API/message contracts documented and versioned
+- [ ] Third-party attributions and license notices complete
 
 ---
 
-## Platform: PC
+## Deployment & Infrastructure
 
-- [ ] Minimum and recommended specs documented
-- [ ] Keyboard+mouse controls fully functional
-- [ ] Controller support tested (Xbox, PlayStation, generic)
-- [ ] Resolution scaling tested: 1080p, 1440p, 4K, ultrawide
-- [ ] Windowed, borderless, fullscreen modes working
-- [ ] Graphics settings save and load correctly
-- [ ] Store SDK integrated and tested: [Steam/Epic/GOG]
-- [ ] Achievements functional
-- [ ] Cloud saves functional
-
-## Platform: Console (if applicable)
-
-- [ ] TRC/TCR/Lotcheck requirements met
-- [ ] Platform controller prompts correct
-- [ ] Suspend/resume works
-- [ ] User switching handled
-- [ ] Network loss handled gracefully
-- [ ] Storage full scenario handled
-- [ ] Parental controls respected
-- [ ] Certification submission prepared
+- [ ] Deploy target and topology documented (regions, shards, instance sizing)
+- [ ] Zero-downtime / rolling deploy strategy verified in staging
+- [ ] Health checks, readiness/liveness probes, and autoscaling configured
+- [ ] Secrets and environment configuration managed (no secrets in the build)
+- [ ] Graceful shutdown and connection draining verified
+- [ ] Reconnection, session resume, and network-loss handling tested
+- [ ] Database backups and restore procedure verified
+- [ ] Rate limiting and abuse protection enabled
 
 ---
 
-## Store and Distribution
+## Rollout & Observability
 
-- [ ] Store page metadata complete and proofread
-- [ ] Screenshots current and meet platform requirements
-- [ ] Trailer current
-- [ ] Key art and capsule images final
-- [ ] Age ratings obtained: [ ] ESRB [ ] PEGI [ ] Other
-- [ ] Legal: EULA, Privacy Policy, Terms of Service
-- [ ] Pricing configured for all regions
+- [ ] Metrics, structured logs, and tracing verified end-to-end
+- [ ] Alerting thresholds set for latency, error rate, and saturation
+- [ ] Feature flags / staged rollout plan configured
+- [ ] Legal: Privacy Policy and Terms of Service current
+- [ ] Data retention and privacy compliance reviewed
 
 ---
 
@@ -112,7 +96,7 @@
 | QA Lead | | [ ] Approved | |
 | Technical Director | | [ ] Approved | |
 | Producer | | [ ] Approved | |
-| Creative Director | | [ ] Approved | |
+| DevOps Engineer | | [ ] Approved | |
 
 ---
 

@@ -5,7 +5,7 @@ argument-hint: "[system-name | --summary | (no arg = full audit)]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write
 model: sonnet
-agent: producer
+agent: technical-director
 ---
 
 When this skill is invoked:
@@ -25,7 +25,7 @@ Parse the argument:
 2. **L0 pre-scan**: Before full-reading any GDDs, Grep all GDD files for
    `## Summary` sections plus common content-count keywords:
    ```
-   Grep pattern="(## Summary|N enemies|N levels|N items|N abilities|enemy types|item types)" glob="design/gdd/*.md" output_mode="files_with_matches"
+   Grep pattern="(## Summary|N enemies|N maps|N items|N abilities|enemy types|item types)" glob="design/gdd/*.md" output_mode="files_with_matches"
    ```
    For a single-system audit: skip this step and go straight to full-read.
    For a full audit: full-read only the GDDs that matched content-count keywords.
@@ -38,10 +38,10 @@ Parse the argument:
 4. **For each GDD, extract explicit content counts or lists.** Look for patterns
    like:
    - "N enemies" / "enemy types:" / list of named enemies
-   - "N levels" / "N areas" / "N maps" / "N stages"
+   - "N maps" / "N arenas" / "N zones" / "N game modes"
    - "N items" / "N weapons" / "N equipment pieces"
    - "N abilities" / "N skills" / "N spells"
-   - "N dialogue scenes" / "N conversations" / "N cutscenes"
+   - "N loot tables" / "N drop tables" / "N economy tiers"
    - "N quests" / "N missions" / "N objectives"
    - Any explicit enumerated list (bullet list of named content pieces)
 
@@ -60,41 +60,40 @@ Parse the argument:
 For each content type found in Phase 1, scan the relevant directories to count
 what has been implemented. Use Glob and Grep to locate files.
 
-**Levels / Areas / Maps:**
-- Glob `assets/**/*.tscn`, `assets/**/*.unity`, `assets/**/*.umap`
-- Glob `src/**/*.tscn`, `src/**/*.unity`
-- Look for scene files in subdirectories named `levels/`, `areas/`, `maps/`,
-  `worlds/`, `stages/`
-- Count unique files that appear to be level/scene definitions (not UI scenes)
+All game content is data-driven and lives under `config/` (tuning/data) and
+`src/**/data/`. Content is defined in `.json`, `.yaml`, or typed `.ts` data
+modules — not binary assets.
+
+**Maps / Arenas / Zones / Modes:**
+- Glob `config/**/maps/**`, `config/**/arenas/**`, `config/**/modes/**`
+- Glob `src/**/maps/**`, `src/**/matchmaking/**`
+- Count unique data files that define a map/arena/mode (not test fixtures)
 
 **Enemies / Characters / NPCs:**
-- Glob `assets/data/**/enemies/**`, `assets/data/**/characters/**`
+- Glob `config/**/enemies/**`, `config/**/characters/**`
 - Glob `src/**/enemies/**`, `src/**/characters/**`
-- Look for `.json`, `.tres`, `.asset`, `.yaml` data files defining entity stats
-- Look for scene/prefab files in character subdirectories
+- Look for `.json`, `.yaml`, or `.ts` data files defining entity stats
 
 **Items / Equipment / Loot:**
-- Glob `assets/data/**/items/**`, `assets/data/**/equipment/**`,
-  `assets/data/**/loot/**`
-- Look for `.json`, `.tres`, `.asset` data files
+- Glob `config/**/items/**`, `config/**/equipment/**`, `config/**/loot/**`
+- Look for `.json`, `.yaml`, or `.ts` data files
 
 **Abilities / Skills / Spells:**
-- Glob `assets/data/**/abilities/**`, `assets/data/**/skills/**`,
-  `assets/data/**/spells/**`
-- Look for `.json`, `.tres`, `.asset` data files
+- Glob `config/**/abilities/**`, `config/**/skills/**`, `config/**/spells/**`
+- Look for `.json`, `.yaml`, or `.ts` data files
 
-**Dialogue / Conversations / Cutscenes:**
-- Glob `assets/**/*.dialogue`, `assets/**/*.csv`, `assets/**/*.ink`
-- Grep for dialogue data files in `assets/data/`
+**Loot / Drop / Economy Tables:**
+- Glob `config/**/loot/**`, `config/**/drops/**`, `config/**/economy/**`
+- Look for `.json`, `.yaml`, or `.ts` table definitions
 
 **Quests / Missions:**
-- Glob `assets/data/**/quests/**`, `assets/data/**/missions/**`
-- Look for `.json`, `.yaml` definition files
+- Glob `config/**/quests/**`, `config/**/missions/**`
+- Look for `.json`, `.yaml`, or `.ts` definition files
 
-**Engine-specific notes (acknowledge in the report):**
-- Counts are approximations — the skill cannot perfectly parse every engine
-  format or distinguish editor-only files from shipped content
-- Scene files may include both gameplay content and system/UI scenes; the scan
+**Scan notes (acknowledge in the report):**
+- Counts are approximations — the skill cannot perfectly parse every data
+  format or distinguish test-fixture data from shipped content
+- Data files may include both gameplay content and internal config; the scan
   counts all matches and notes this caveat
 
 ---
@@ -145,7 +144,7 @@ If yes, write the file:
 - **Scope**: [Full audit | System: name]
 
 > Note: Counts are approximations based on file scanning.
-> The audit cannot distinguish shipped content from editor/test assets.
+> The audit cannot distinguish shipped content from test-fixture data.
 > Manual verification is recommended for any HIGH PRIORITY gaps.
 
 ## Gap Table

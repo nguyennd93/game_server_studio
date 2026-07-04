@@ -5,10 +5,10 @@
 2. **Horizontal Consultation**: Agents at the same tier may consult each other
    but must not make binding decisions outside their domain.
 3. **Conflict Resolution**: When two agents disagree, escalate to the shared
-   parent. If no shared parent, escalate to `creative-director` for design
+   parent. If no shared parent, escalate to `game-designer` for design
    conflicts or `technical-director` for technical conflicts.
 4. **Change Propagation**: When a design change affects multiple domains, the
-   `producer` agent coordinates the propagation.
+   `technical-director` agent coordinates the propagation.
 5. **No Unilateral Cross-Domain Changes**: An agent must never modify files
    outside its designated directories without explicit delegation.
 
@@ -53,7 +53,7 @@ Requires `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` environment variable.
 **Use agent teams when**:
 - Work spans multiple subsystems that will not touch the same files
 - Each workstream would take >30 minutes and benefits from true parallelism
-- A senior agent (technical-director, producer) needs to coordinate 3+ specialist
+- A senior agent (technical-director, technical-director) needs to coordinate 3+ specialist
   sessions working on different epics simultaneously
 
 **Do not use agent teams when**:

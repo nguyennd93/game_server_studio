@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: "Guided game concept ideation — from zero idea to a structured game concept document. Uses professional studio ideation techniques, player psychology frameworks, and structured creative exploration."
+description: "Guided game-server concept ideation — from zero idea to a structured concept document framed around server-side systems (rules, economy, matchmaking, progression, multiplayer model). Uses professional studio ideation techniques, player psychology frameworks, and structured creative exploration."
 argument-hint: "[genre or theme hint, or 'open'] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, WebSearch, Task, AskUserQuestion
@@ -9,14 +9,19 @@ model: sonnet
 
 When this skill is invoked:
 
-1. **Parse the argument** for an optional genre/theme hint (e.g., `roguelike`,
-   `space survival`, `cozy farming`). If `open` or no argument, start from
+1. **Parse the argument** for an optional genre/model hint (e.g., `realtime arena`,
+   `async strategy`, `co-op survival`). If `open` or no argument, start from
    scratch. Also resolve the review mode (once, store for all gate spawns this run):
    1. If `--review [full|lean|solo]` was passed → use that
    2. Else read `production/review-mode.txt` → use that value
    3. Else → default to `lean`
 
    See `.claude/docs/director-gates.md` for the full check pattern.
+
+   > **Domain note:** This is a **game-server backend studio** — Node.js 24 LTS +
+   > TypeScript, server-authoritative. Frame the concept around server-side systems
+   > (rules, economy, matchmaking, progression, session/multiplayer model, anti-cheat),
+   > NOT around visual/art/audio/narrative direction. The client is out of scope.
 
 2. **Check for existing concept work**:
    - Read `design/gdd/game-concept.md` if it exists (resume, don't restart)
@@ -175,20 +180,26 @@ Us) to keep hundreds of team members making decisions that all point the
 same direction. Even for solo developers, pillars prevent scope creep and
 keep the vision sharp.
 
-Collaboratively define **3-5 pillars**:
+Collaboratively define **3-5 pillars**. Frame them as **server-design pillars** —
+principles about rules, fairness, economy integrity, matchmaking quality, session
+model, or player retention — not visual or narrative direction:
 - Each pillar has a **name** and **one-sentence definition**
 - Each pillar has a **design test**: "If we're debating between X and Y,
   this pillar says we choose __"
 - Pillars should feel like they create tension with each other — if all
   pillars point the same way, they're not doing enough work
 
-Then define **3+ anti-pillars** (what this game is NOT):
+Example server pillars: "Server is the single source of truth — never trust a
+client claim"; "Matches start fast — queue time beats perfect balance"; "Every
+economy transaction is auditable"; "A dropped connection never loses progress."
+
+Then define **3+ anti-pillars** (what this server is NOT):
 - Anti-pillars prevent the most common form of scope creep: "wouldn't it
   be cool if..." features that don't serve the core vision
 - Frame as: "We will NOT do [thing] because it would compromise [pillar]"
 
 **Pillar confirmation**: After presenting the full pillar set, use `AskUserQuestion`:
-- Prompt: "Do these pillars feel right for your game?"
+- Prompt: "Do these pillars feel right for your game server?"
 - Options: `[A] Lock these in` / `[B] Rename or reframe one` / `[C] Swap a pillar out` / `[D] Something else`
 
 If the user selects B, C, or D, make the revision, then use `AskUserQuestion` again:
@@ -197,26 +208,16 @@ If the user selects B, C, or D, make the revision, then use `AskUserQuestion` ag
 
 Repeat until the user selects [A] Lock these in.
 
-**Review mode check** — apply before spawning CD-PILLARS and AD-CONCEPT-VISUAL:
-- `solo` → skip both. Note: "CD-PILLARS skipped — Solo mode. AD-CONCEPT-VISUAL skipped — Solo mode." Proceed to Phase 5.
-- `lean` → skip both (not PHASE-GATEs). Note: "CD-PILLARS skipped — Lean mode. AD-CONCEPT-VISUAL skipped — Lean mode." Proceed to Phase 5.
+**Review mode check** — apply before spawning TD-FEASIBILITY (pillar coherence pass):
+- `solo` → skip. Note: "TD-FEASIBILITY (pillars) skipped — Solo mode." Proceed to Phase 5.
+- `lean` → skip (not a PHASE-GATE). Note: "TD-FEASIBILITY (pillars) skipped — Lean mode." Proceed to Phase 5.
 - `full` → spawn as normal.
 
-**After pillars and anti-pillars are agreed, spawn BOTH `creative-director` AND `art-director` via Task in parallel before moving to Phase 5. Issue both Task calls simultaneously — do not wait for one before starting the other.**
+**After pillars and anti-pillars are agreed, in `full` mode spawn `technical-director` via Task using gate TD-FEASIBILITY (`.claude/docs/director-gates.md`) to sanity-check the pillars for technical coherence before moving to Phase 5.**
 
-- **`creative-director`** — gate **CD-PILLARS** (`.claude/docs/director-gates.md`)
-  Pass: full pillar set with design tests, anti-pillars, core fantasy, unique hook.
+Pass: full pillar set with design tests, anti-pillars, core fantasy, unique hook, multiplayer/session model.
 
-- **`art-director`** — gate **AD-CONCEPT-VISUAL** (`.claude/docs/director-gates.md`)
-  Pass: game concept elevator pitch, full pillar set with design tests, target platform (if known), any reference games or visual touchstones the user mentioned.
-
-Collect both verdicts, then present them together using a two-tab `AskUserQuestion`:
-- Tab **"Pillars"**: present creative-director feedback. Options mirror the standard CD-PILLARS handling — `Lock in as-is` / `Revise [specific pillar]` / `Discuss further`.
-- Tab **"Visual anchor"**: present the art-director's 2-3 named visual direction options. Options: each named direction (one per option) + `Combine elements across directions` + `Describe my own direction`.
-
-The user's selected visual anchor (the named direction or their custom description) is stored as the **Visual Identity Anchor** — it will be written into the game-concept document and becomes the foundation of the art bible.
-
-If the creative-director returns CONCERNS or REJECT on pillars, resolve pillar issues before asking for the visual anchor selection — visual direction should flow from confirmed pillars.
+Present the verdict. Handle CONCERNS/REJECT with the standard verdict rules — resolve blocking pillar issues before proceeding.
 
 ---
 
@@ -239,21 +240,21 @@ who this game is actually for:
 
 Ground the concept in reality:
 
-- **Target platform**: Use `AskUserQuestion` — "What platforms are you targeting for this game?"
-  Options: `PC (Steam / Epic)` / `Mobile (iOS / Android)` / `Console` / `Web / Browser` / `Multiple platforms`
-  Record the answer — it directly shapes the engine recommendation and will be passed to `/setup-engine`.
-  Note platform implications if relevant (e.g., mobile means Unity is strongly preferred; console means Godot has limitations; web means Godot exports cleanly).
+- **Multiplayer / session model**: Use `AskUserQuestion` — "What is the server's session model?"
+  Options: `Realtime authoritative (tick-based)` / `Turn-based / async` / `Room/lobby-based match` / `Persistent world / MMO-style` / `Mixed`
+  Record the answer — it directly shapes the transport and datastore choices passed to `/setup-engine`.
 
-- **Engine experience**: Use `AskUserQuestion` — "Do you already have an engine you work in?"
-  Options: `Godot` / `Unity` / `Unreal Engine 5` / `No preference — help me decide`
-  - If they pick an engine → record it as their preference and move on. Do NOT second-guess it.
-  - If "No preference" → tell them: "Run `/setup-engine` after this session — it will walk you through the full decision based on your concept and platform target." Do not make a recommendation here.
-- **Art pipeline**: What's the art style and how labor-intensive is it?
-- **Content scope**: Estimate level/area count, item count, gameplay hours
-- **MVP definition**: What's the absolute minimum build that tests "is the
-  core loop fun?"
-- **Biggest risks**: Technical risks, design risks, market risks
+- **Concurrency target**: Use `AskUserQuestion` — "Roughly how many concurrent players/sessions should one region support at launch?"
+  Options: `Small (<1k CCU)` / `Medium (1k–50k CCU)` / `Large (50k+ CCU)` / `Unsure — prototype first`
+  Note implications (e.g., large CCU pushes toward uWebSockets.js + horizontal scaling with Redis; small CCU keeps the stack lean).
+
+- **Client target**: Which clients connect (web/browser, native game client, mobile)? This informs serialization and reconnection needs. The client itself is out of scope — assume it exists and sends intents.
+- **Persistence & economy scope**: What must survive a restart (accounts, progression, economy ledger, match history)? Estimate entity/table count and whether an authoritative economy ledger is required.
+- **MVP definition**: What's the absolute minimum server build that proves the core loop — matchmaking → authoritative session → persistence — works end to end?
+- **Biggest risks**: Technical risks (netcode, throughput, consistency), design risks (economy exploits, degenerate strategies), operational risks (scaling, data integrity).
 - **Scope tiers**: What's the full vision vs. what ships if time runs out?
+
+> **Stack note**: Do not pick libraries here. Run `/setup-engine` after this session — it walks through the full stack decision (transport, API framework, datastore, DB access, validation) based on this concept, the session model, and the concurrency target.
 
 **Review mode check** — apply before spawning TD-FEASIBILITY:
 - `solo` → skip. Note: "TD-FEASIBILITY skipped — Solo mode." Proceed directly to scope tier definition.
@@ -271,7 +272,7 @@ Present the assessment to the user. If HIGH RISK, offer to revisit scope before 
 - `lean` → skip (not a PHASE-GATE). Note: "PR-SCOPE skipped — Lean mode." Proceed to document generation.
 - `full` → spawn as normal.
 
-**After scope tiers are defined, spawn `producer` via Task using gate PR-SCOPE (`.claude/docs/director-gates.md`).**
+**After scope tiers are defined, spawn `technical-director` via Task using gate PR-SCOPE (`.claude/docs/director-gates.md`).**
 
 Pass: full vision scope, MVP definition, timeline estimate, team size.
 
@@ -279,19 +280,20 @@ Present the assessment to the user. If UNREALISTIC, offer to adjust the MVP defi
 
 ---
 
-4. **Generate the game concept document** using the template at
+4. **Generate the game-server concept document** using the template at
    `.claude/docs/templates/game-concept.md`. Fill in ALL sections from the
    brainstorm conversation, including the MDA analysis, player motivation
    profile, and flow state design sections.
 
-   **Include a Visual Identity Anchor section** in the game concept document with:
-   - The selected visual direction name
-   - The one-line visual rule
-   - The 2-3 supporting visual principles with their design tests
-   - The color philosophy summary
+   **Include a Server Model section** in the concept document with:
+   - The session/multiplayer model (realtime tick / turn-based / room / persistent)
+   - The concurrency target and any scaling implications
+   - The persistence scope (what must survive a restart) and whether an
+     authoritative economy ledger is required
+   - The server-authority stance (clients send intents; the server validates)
 
-   This section is the seed of the art bible — it captures the "everything must
-   move" decision before it can be forgotten between sessions.
+   This section captures the technical shape of the server before it can be
+   forgotten between sessions, and directly feeds `/setup-engine` and `/map-systems`.
 
 5. Use `AskUserQuestion` for write approval:
 - Prompt: "Game concept is ready. May I write it to `design/gdd/game-concept.md`?"
@@ -311,26 +313,25 @@ If yes, generate the document using the template at `.claude/docs/templates/game
    pre-production pipeline). List ALL steps — do not abbreviate or truncate:
 
 **Path A — Design-First** (recommended if the concept is well-defined):
-   1. "Run `/setup-engine` to configure the engine and populate version-aware reference docs"
-   2. "Run `/art-bible` to create the visual identity specification — do this BEFORE writing GDDs. **The art bible is required before the Technical Setup gate.** It gates asset production and shapes technical architecture decisions (rendering, VFX, UI systems)."
-   3. "Use `/design-review design/gdd/game-concept.md` to validate concept completeness before going downstream"
-   4. "Discuss vision with the `creative-director` agent for pillar refinement"
-   5. "Decompose the concept into individual systems with `/map-systems` — maps dependencies, assigns priorities, and creates the systems index"
-   6. "Author per-system GDDs with `/design-system` — guided, section-by-section GDD writing for each system identified in step 5"
-   7. "Plan the technical architecture with `/create-architecture` — produces the master architecture blueprint and Required ADR list"
-   8. "Record key architectural decisions with `/architecture-decision (×N)` — write one ADR per decision in the Required ADR list from `/create-architecture`"
-   9. "Run `/architecture-review` — bootstraps the TR registry and Requirements Traceability Matrix from your GDDs and ADRs (required before the Pre-Production gate)"
-   10. "Validate readiness to advance with `/gate-check` — phase gate before committing to production"
+   1. "Run `/setup-engine` to confirm the Node.js runtime, pick the server stack, and populate version-aware reference docs"
+   2. "Use `/design-review design/gdd/game-concept.md` to validate concept completeness before going downstream"
+   3. "Decompose the concept into individual server systems with `/map-systems` — maps dependencies, assigns priorities, and creates the systems index"
+   4. "Author per-system GDDs with `/design-system` — guided, section-by-section GDD writing for each system identified in step 3"
+   5. "Plan the technical architecture with `/create-architecture` — produces the master architecture plan and Required ADR list"
+   6. "Record key architectural decisions with `/architecture-decision (×N)` — write one ADR per decision in the Required ADR list from `/create-architecture`"
+   7. "Run `/architecture-review` — bootstraps the TR registry and Requirements Traceability Matrix from your GDDs and ADRs (required before the Pre-Production gate)"
+   8. "Validate readiness to advance with `/gate-check` — phase gate before committing to production"
 
-**Path B — Prototype-First** (use if the core mechanic is unproven or the concept needs validation):
-   1. "Run `/setup-engine` to configure the engine"
-   2. "Run `/prototype [core-mechanic]` — validate the core idea is fun before writing any GDDs (1–3 days throwaway code)"
-   3. "If prototype PROCEEDS: run `/art-bible`, then continue with Path A steps 5–10 above, using prototype learnings to inform your GDDs"
+**Path B — Prototype-First** (use if the core loop, netcode, or economy is unproven and needs validation):
+   1. "Run `/setup-engine` to confirm the runtime and pick the server stack"
+   2. "Run `/prototype [core-system]` — validate the core loop/netcode/economy before writing any GDDs (1–3 days throwaway code)"
+   3. "If prototype PROCEEDS: continue with Path A steps 3–8 above, using prototype learnings to inform your GDDs"
    4. "If prototype PIVOTS: return to `/brainstorm` with the learnings and reshape the concept"
    5. "After full design and architecture, build the `/vertical-slice` to validate production readiness before committing to sprints"
 
 7. **Output a summary** with the chosen concept's elevator pitch, pillars,
-   primary player type, engine recommendation, biggest risk, and file path.
+   primary player type, session/multiplayer model, concurrency target, biggest
+   risk, and file path.
 
 Verdict: **COMPLETE** — game concept created and handed off for next steps.
 
@@ -349,11 +350,10 @@ append this notice to the current response before continuing:
 
 ## Recommended Next Steps
 
-After the game concept is written, follow the pre-production pipeline in order:
-1. `/setup-engine` — configure the engine and populate version-aware reference docs
-2. `/art-bible` — establish visual identity before writing any GDDs
-3. `/map-systems` — decompose the concept into individual systems with dependencies
-4. `/design-system [first-system]` — author per-system GDDs in dependency order
-5. `/create-architecture` — produce the master architecture blueprint
-6. `/architecture-review` — bootstrap TR registry and Requirements Traceability Matrix
-7. `/gate-check pre-production` — validate readiness before committing to production
+After the concept is written, follow the pre-production pipeline in order:
+1. `/setup-engine` — confirm the runtime, pick the server stack, and populate version-aware reference docs
+2. `/map-systems` — decompose the concept into individual server systems with dependencies
+3. `/design-system [first-system]` — author per-system GDDs in dependency order
+4. `/create-architecture` — produce the master architecture plan
+5. `/architecture-review` — bootstrap TR registry and Requirements Traceability Matrix
+6. `/gate-check pre-production` — validate readiness before committing to production

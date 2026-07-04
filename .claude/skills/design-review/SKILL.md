@@ -25,7 +25,7 @@ Read the target design document in full. Read CLAUDE.md to understand project co
 
 **Dependency graph validation:** For every system listed in the Dependencies section, use Glob to check whether its GDD file exists in `design/gdd/`. Flag any that don't exist yet — these are broken references that downstream authors will hit.
 
-**Lore/narrative alignment:** If `design/gdd/game-concept.md` or any file in `design/narrative/` exists, read it. Note any mechanical choices in this GDD that contradict established world rules, tone, or design pillars. Pass this context to `game-designer` in Phase 3b.
+**Concept/pillar alignment:** If `design/gdd/game-concept.md` or `design/gdd/game-pillars.md` exists, read it. Note any mechanical choices in this GDD that contradict established rules, tone, or design pillars. Pass this context to `game-designer` in Phase 3b.
 
 **Prior review check:** Check whether `design/gdd/reviews/[doc-name]-review-log.md` exists. If it does, read the most recent entry — note what verdict was given and what blocking items were listed. This session is a re-review; track whether prior items were addressed.
 
@@ -80,25 +80,24 @@ Read the GDD and identify every domain present. A GDD can touch multiple domains
 
 | If the GDD contains... | Spawn these agents |
 |------------------------|-------------------|
-| Costs, prices, drops, rewards, economy | `economy-designer` |
-| Combat stats, damage, health, DPS | `game-designer`, `systems-designer` |
-| AI behaviour, pathfinding, targeting | `ai-programmer` |
-| Level layout, spawning, wave structure | `level-designer` |
-| Player progression, XP, unlocks | `economy-designer`, `game-designer` |
-| UI, HUD, menus, player-facing displays | `ux-designer`, `ui-programmer` |
-| Dialogue, quests, story, lore | `narrative-director` |
-| Animation, feel, timing, juice | `gameplay-programmer` |
-| Multiplayer, sync, replication | `network-programmer` |
-| Audio cues, music triggers | `audio-director` |
-| Performance, draw calls, memory | `performance-analyst` |
-| Engine-specific patterns or APIs | Primary engine specialist (from `.claude/docs/technical-preferences.md`) |
-| Acceptance criteria, test coverage | `qa-lead` |
-| Data schema, resource structure | `systems-designer` |
+| Costs, prices, drops, rewards, economy | `game-designer` |
+| Combat stats, damage, health, DPS | `game-designer`, `game-designer` |
+| AI behaviour, pathfinding, targeting, bots | `gameplay-programmer` |
+| Matchmaking, sessions, lobbies | `game-designer`, `api-specialist` |
+| Player progression, XP, unlocks | `game-designer`, `game-designer` |
+| REST/gRPC endpoints, auth, request/response contracts | `api-specialist` |
+| Persistence, schema, transactions, caching | `database-specialist` |
+| Server-authoritative rules, tick timing | `gameplay-programmer` |
+| Multiplayer, sync, replication, transport | `api-specialist`, `api-specialist` |
+| Performance, tick budget, p99 latency, memory | `nodejs-specialist` |
+| Runtime/library-specific patterns or APIs | Primary stack specialist (from `.claude/docs/technical-preferences.md`) |
+| Acceptance criteria, test coverage | `qa-tester` |
+| Data schema, resource structure | `game-designer` |
 | Any gameplay system | `game-designer` (always) |
 
 Spawn `game-designer` for all GDDs that describe gameplay mechanics or player-facing rules.
-Spawn `systems-designer` for all GDDs that contain formulas or system interaction rules.
-These are the most common baselines — but not required for pure UI specs, audio specs, or lore documents. Use the domain table above to determine which specialists are truly relevant.
+Spawn `game-designer` for all GDDs that contain formulas or system interaction rules.
+These are the most common baselines — but not required for pure API-contract specs or config/data documents. Use the domain table above to determine which specialists are truly relevant.
 
 ### Step 2 — Spawn all relevant specialists in parallel
 
@@ -120,22 +119,22 @@ Issue all Task calls simultaneously. Do NOT spawn one at a time.
 
 - **`game-designer`**: Anchor your review to the Player Fantasy stated in Section B of this GDD. Does this design actually deliver that fantasy? Would a player feel the intended experience? Flag any rules that serve implementability but undermine the stated feeling.
 
-- **`systems-designer`**: For every formula in the GDD, plug in boundary values (minimum and maximum plausible inputs). Report whether any outputs go degenerate — negative values, division by zero, infinity, or nonsensical results at the extremes.
+- **`game-designer`**: For every formula in the GDD, plug in boundary values (minimum and maximum plausible inputs). Report whether any outputs go degenerate — negative values, division by zero, infinity, or nonsensical results at the extremes.
 
-- **`qa-lead`**: Review every acceptance criterion. Flag any that are not independently testable — phrases like "feels balanced", "works correctly", "performs well" are not ACs. Suggest concrete rewrites for any that fail this test.
+- **`qa-tester`**: Review every acceptance criterion. Flag any that are not independently testable — phrases like "feels balanced", "works correctly", "performs well" are not ACs. Suggest concrete rewrites for any that fail this test.
 
 ### Step 3 — Senior lead review
 
-After all specialists respond, spawn `creative-director` as the **senior reviewer**:
+After all specialists respond, spawn `game-designer` as the **senior reviewer**:
 - Provide: the GDD, all specialist findings, any disagreements between them
 - Ask: "Synthesise these findings. What are the most important issues? Do you agree with the specialists? What is your overall verdict on this design?"
-- The creative-director's synthesis becomes the **final verdict** in Phase 4.
+- The game-designer's synthesis becomes the **final verdict** in Phase 4.
 
 ### Step 4 — Surface disagreements
 
-If specialists disagree with each other or with the creative-director, do NOT silently pick one view. Present the disagreement explicitly in Phase 4 so the user can adjudicate.
+If specialists disagree with each other or with the game-designer, do NOT silently pick one view. Present the disagreement explicitly in Phase 4 so the user can adjudicate.
 
-Mark every finding with its source: `[game-designer]`, `[economy-designer]`, `[creative-director]` etc.
+Mark every finding with its source: `[game-designer]`, `[game-designer]`, `[game-designer]` etc.
 
 ---
 
@@ -167,8 +166,8 @@ Present both sides — do not silently resolve.]
 ### Nice-to-Have
 [Minor improvements, low priority.]
 
-### Senior Verdict [creative-director]
-[Creative director's synthesis and overall assessment.]
+### Senior Verdict [game-designer]
+[Game designer's synthesis and overall assessment.]
 
 ### Scope Signal
 Estimate implementation scope based on: dependency count, formula count,
@@ -177,7 +176,7 @@ systems touched, and whether new ADRs are required.
 - **M** — moderate complexity, 1-2 formulas, 3-6 dependencies
 - **L** — multi-system integration, 3+ formulas, may require new ADR
 - **XL** — cross-cutting concern, 5+ dependencies, multiple new ADRs likely
-Label clearly: "Rough scope signal: M (producer should verify before sprint planning)"
+Label clearly: "Rough scope signal: M (technical-director should verify before sprint planning)"
 
 ### Verdict: [APPROVED / NEEDS REVISION / MAJOR REVISION NEEDED]
 ```
@@ -241,7 +240,7 @@ If yes, append an entry in this format:
 Scope signal: [S/M/L/XL]
 Specialists: [list]
 Blocking items: [count] | Recommended: [count]
-Summary: [2-3 sentence summary of key findings from creative-director verdict]
+Summary: [2-3 sentence summary of key findings from game-designer verdict]
 Prior verdict resolved: [Yes / No / First review]
 ```
 

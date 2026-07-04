@@ -2,7 +2,7 @@
 
 **Generated**: [DATE]
 **Stage**: [Concept | Systems Design | Technical Setup | Pre-Production | Production | Polish | Release]
-**Analysis Scope**: [Full project | Specific role: programmer/designer/producer]
+**Analysis Scope**: [Full project | Specific role: programmer/designer/technical-director]
 
 ---
 
@@ -22,8 +22,7 @@
 - **Status**: [X%] complete
 - **Files Found**: [N] documents in `design/`
   - GDD sections: [N] files in `design/gdd/`
-  - Narrative docs: [N] files in `design/narrative/`
-  - Level designs: [N] files in `design/levels/`
+  - Balance/economy docs: [N] files in `design/balance/`
 - **Key Gaps**:
   - [ ] [Missing doc 1 + why it matters]
   - [ ] [Missing doc 2 + why it matters]
@@ -171,15 +170,14 @@ Based on gaps identified, consider running:
 ```
 design/
   gdd/           [N] files
-  narrative/     [N] files
-  levels/        [N] files
+  balance/       [N] files
 
 src/
   core/          [N] files
   gameplay/      [N] files
   ai/            [N] files
   networking/    [N] files
-  ui/            [N] files
+  tools/         [N] files
 
 docs/
   architecture/  [N] ADRs

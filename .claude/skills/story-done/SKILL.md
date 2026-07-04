@@ -82,13 +82,13 @@ three methods:
 - **Test pass check**: if a test file path is mentioned, run it via `Bash`.
 - **No hardcoded values check**: `Grep` for numeric literals in gameplay code
   paths that should be in config files.
-- **No hardcoded strings check**: `Grep` for player-facing strings in `src/`
-  that should be in localization files.
+- **No hardcoded config check**: `Grep` for player-facing strings or magic
+  values in `src/` that should live in config files.
 - **Dependency check**: if a criterion says "depends on X", check that X exists.
 
 ### Manual verification with confirmation (use `AskUserQuestion`)
 
-- Criteria about subjective qualities ("feels responsive", "animations play correctly")
+- Criteria about subjective qualities ("feels responsive", "latency acceptable under load")
 - Criteria about gameplay behaviour ("player takes damage when...", "enemy responds to...")
 - Performance criteria ("completes within Xms") — ask if profiled or accept as assumed
 
@@ -124,7 +124,7 @@ For each acceptance criterion in the story:
 ```
 | Criterion | Test | Status |
 |-----------|------|--------|
-| AC-1: [criterion text] | tests/unit/test_foo.gd::test_bar | COVERED |
+| AC-1: [criterion text] | tests/unit/foo.test.ts (test_bar) | COVERED |
 | AC-2: [criterion text] | Manual playtest confirmation | COVERED |
 | AC-3: [criterion text] | — | UNTESTED |
 ```
@@ -150,8 +150,8 @@ Based on the Story Type extracted in Phase 2, check for required evidence:
 |---|---|---|
 | **Logic** | Automated unit test in `tests/unit/[system]/` — must exist and pass | BLOCKING |
 | **Integration** | Integration test in `tests/integration/[system]/` OR playtest doc | BLOCKING |
-| **Visual/Feel** | Screenshot + sign-off in `production/qa/evidence/` | ADVISORY |
-| **UI** | Manual walkthrough doc OR interaction test in `production/qa/evidence/` | ADVISORY |
+| **Visual/Feel** | Behavioral evidence (load/soak logs or metrics) + sign-off in `production/qa/evidence/` | ADVISORY |
+| **UI** | Manual walkthrough doc OR API interaction test in `production/qa/evidence/` | ADVISORY |
 | **Config/Data** | Smoke check pass report in `production/qa/smoke-*.md` | ADVISORY |
 
 **For Logic stories**: first read the story's **Test Evidence** section to extract the
@@ -234,7 +234,7 @@ For each deviation found, categorize:
 - `lean` → skip (not a PHASE-GATE). Note: "QL-TEST-COVERAGE skipped — Lean mode." Proceed to Phase 5.
 - `full` → spawn as normal.
 
-After completing the deviation checks in Phase 4, spawn `qa-lead` via Task using gate **QL-TEST-COVERAGE** (`.claude/docs/director-gates.md`).
+After completing the deviation checks in Phase 4, spawn `qa-tester` via Task using gate **QL-TEST-COVERAGE** (`.claude/docs/director-gates.md`).
 
 Pass:
 - The story file path and story type
@@ -242,7 +242,7 @@ Pass:
 - The story's `## QA Test Cases` section (the pre-written test specs from story creation)
 - The story's `## Acceptance Criteria` list
 
-The qa-lead reviews whether the tests actually cover what was specified — not just whether files exist.
+The qa-tester reviews whether the tests actually cover what was specified — not just whether files exist.
 
 Apply the verdict:
 - **ADEQUATE** → proceed to Phase 5
@@ -302,7 +302,7 @@ Before updating any files, present the full report:
 
 ### Test Evidence
 **Story Type**: [Logic | Integration | Visual/Feel | UI | Config/Data | Not declared]
-**Required evidence**: [unit test file | integration test or playtest | screenshot + sign-off | walkthrough doc | smoke check pass]
+**Required evidence**: [unit test file | integration test or playtest | behavioral evidence + sign-off | walkthrough doc | smoke check pass]
 **Evidence found**: [YES — `[path]` | NO — BLOCKING | NO — ADVISORY]
 
 ### Deviations

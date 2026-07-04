@@ -2,7 +2,7 @@
 
 ## Trigger
 
-Manual trigger at the end of each sprint (typically invoked by the producer
+Manual trigger at the end of each sprint (typically invoked by the technical-director
 agent or the human developer).
 
 ## Purpose
@@ -10,17 +10,17 @@ agent or the human developer).
 Automatically generates a retrospective starting point by analyzing the sprint
 data: what was planned vs completed, velocity changes, bug trends, and common
 blockers. This is not a git hook but a workflow hook invoked through the
-`producer` agent.
+`technical-director` agent.
 
 ## Implementation
 
 This is a workflow hook, not a git hook. It is invoked by running:
 
 ```
-@producer Generate sprint retrospective for Sprint [N]
+@technical-director Generate sprint retrospective for Sprint [N]
 ```
 
-The producer agent should:
+The technical-director agent should:
 
 1. **Read the sprint plan** from `production/sprints/sprint-[N].md`
 2. **Calculate metrics**:

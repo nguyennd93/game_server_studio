@@ -141,48 +141,47 @@ If any upstream dependencies are undesigned, warn:
 
 ### 2e: Technical Feasibility Pre-Check
 
-Before asking the user to begin designing, load engine context and surface any
+Before asking the user to begin designing, load runtime/stack context and surface any
 constraints or knowledge gaps that will shape the design.
 
-**Step 1 — Determine the engine domain for this system:**
-Map the system's category (from systems-index.md) to an engine domain:
+**Step 1 — Determine the runtime/stack domain for this system:**
+Map the system's category (from systems-index.md) to a runtime/stack domain:
 
-| System Category | Engine Domain |
+| System Category | Runtime/Stack Domain |
 |----------------|--------------|
-| Combat, physics, collision | Physics |
-| Rendering, visual effects, shaders | Rendering |
-| UI, HUD, menus | UI |
-| Audio, sound, music | Audio |
-| AI, pathfinding, behavior trees | Navigation / Scripting |
-| Animation, IK, rigs | Animation |
-| Networking, multiplayer, sync | Networking |
-| Input, controls, keybinding | Input |
-| Save/load, persistence, data | Core |
-| Dialogue, quests, narrative | Scripting |
+| Combat, rules, resolution | Core |
+| Economy, loot, market | Persistence |
+| API, endpoints, transport | API/Transport |
+| Matchmaking, sessions, lobbies | Matchmaking |
+| AI, pathfinding, bots | Concurrency |
+| Realtime sync, replication | Networking |
+| Auth, sessions, tokens | Auth |
+| Save/load, persistence, data | Persistence |
+| Caching, hot state | Caching |
 
-**Step 2 — Read engine context (if available):**
-- Read `.claude/docs/technical-preferences.md` to identify the engine and version
-- If engine is configured, read `docs/engine-reference/[engine]/VERSION.md`
-- Read `docs/engine-reference/[engine]/modules/[domain].md` if it exists
-- Read `docs/engine-reference/[engine]/breaking-changes.md` for domain-relevant entries
+**Step 2 — Read runtime/stack context (if available):**
+- Read `.claude/docs/technical-preferences.md` to identify the runtime/stack and versions
+- If a runtime/stack is configured, read `docs/engine-reference/nodejs/VERSION.md`
+- Read `docs/engine-reference/nodejs/modules/[domain].md` if it exists
+- Read `docs/engine-reference/nodejs/breaking-changes.md` for domain-relevant entries
 - Glob `docs/architecture/adr-*.md` and read any ADRs whose domain matches
-  (check the Engine Compatibility table's "Domain" field)
+  (check the Runtime/Stack Compatibility table's "Domain" field)
 
 **Step 3 — Present the Feasibility Brief:**
 
-If engine reference docs exist, present before starting design:
+If runtime/stack reference docs exist, present before starting design:
 
 ```
 ## Technical Feasibility Brief: [System Name]
-Engine: [name + version]
+Runtime: Node.js [version] + [libraries]
 Domain: [domain]
 
-### Known Engine Capabilities (verified for [version])
+### Known Runtime/Library Capabilities (verified for [version])
 - [capability relevant to this system]
 - [capability 2]
 
-### Engine Constraints That Will Shape This Design
-- [constraint from engine-reference or existing ADR]
+### Runtime/Library Constraints That Will Shape This Design
+- [constraint from runtime/stack reference or existing ADR]
 
 ### Knowledge Gaps (verify before committing to these)
 - [post-cutoff feature this design might rely on — mark HIGH/MEDIUM risk]
@@ -192,15 +191,15 @@ Domain: [domain]
   (or "None yet")
 ```
 
-If no engine reference docs exist (engine not yet configured), show a short note:
-> "No engine configured yet — skipping technical feasibility check. Run
+If no runtime/stack reference docs exist (stack not yet configured), show a short note:
+> "No runtime/stack configured yet — skipping technical feasibility check. Run
 > `/setup-engine` before moving to architecture if you haven't already."
 
 **Step 4 — Ask before proceeding:**
 
 Use `AskUserQuestion`:
 - "Any constraints to add before we begin, or shall we proceed with these noted?"
-  - Options: "Proceed with these noted", "Add a constraint first", "I need to check the engine docs — pause here"
+  - Options: "Proceed with these noted", "Add a constraint first", "I need to check the runtime/stack docs — pause here"
 
 ---
 
@@ -263,11 +262,11 @@ Use the template structure from `.claude/docs/templates/game-design-document.md`
 
 [To be designed]
 
-## Visual/Audio Requirements
+## Operational Requirements
 
 [To be designed]
 
-## UI Requirements
+## API/Contract Requirements
 
 [To be designed]
 
@@ -425,18 +424,18 @@ Use the answer to frame the Player Fantasy section appropriately. Do NOT assume 
 quote the relevant pillar text.
 
 **Review mode check** (apply before spawning):
-- `solo` → skip this agent spawn. Draft the section without the specialist. Add a note: "`creative-director` not consulted — Solo mode. Review manually before production."
+- `solo` → skip this agent spawn. Draft the section without the specialist. Add a note: "`game-designer` not consulted — Solo mode. Review manually before production."
 - `lean` → skip unless this is a section with HIGH implementation risk (Sections D and H only). For other sections, draft without the agent.
 - `full` → spawn as described below.
 
 **Agent delegation (MANDATORY)**: After the framing answer is given but before drafting,
-spawn `creative-director` via Task:
+spawn `game-designer` via Task:
 - Provide: system name, framing answer (direct/indirect/both), game pillars, any reference games the user mentioned, the game concept summary
 - Ask: "Shape the Player Fantasy for this system. What emotion or power fantasy should it serve? What player moment should we anchor to? What tone and language fits the game's established feeling? Be specific — give me 2-3 candidate framings."
-- Collect the creative-director's framings and present them to the user alongside the draft.
+- Collect the game-designer's framings and present them to the user alongside the draft.
 
-**Do NOT draft Section B without first consulting `creative-director`.** The framing
-answer tells us *what kind* of fantasy it is; the creative-director shapes *how it's
+**Do NOT draft Section B without first consulting `game-designer`.** The framing
+answer tells us *what kind* of fantasy it is; the game-designer shapes *how it's
 described* — tone, language, the specific player moment to anchor to.
 
 ---
@@ -472,7 +471,7 @@ This is usually the largest section. Break it into sub-sections:
 - Surface any disagreements between agents to the user via `AskUserQuestion`
 - Draft only after receiving specialist input
 
-**Do NOT draft Section C without first consulting the appropriate specialists.** A `systems-designer` reviewing rules and mechanics will catch design gaps the main session cannot.
+**Do NOT draft Section C without first consulting the appropriate specialists.** A `game-designer` reviewing rules and mechanics will catch design gaps the main session cannot.
 
 **Cross-reference**: For each interaction listed, verify it matches what the
 dependency GDD specifies. If a dependency defines a value or formula and this
@@ -510,13 +509,13 @@ table. A formula without defined variables cannot be implemented without guesswo
 - What should the output ranges be at early/mid/late game?
 
 **Review mode check** (apply before spawning):
-- `solo` → skip this agent spawn. Draft the section without the specialist. Add a note: "`systems-designer` not consulted — Solo mode. Review manually before production."
+- `solo` → skip this agent spawn. Draft the section without the specialist. Add a note: "`game-designer` not consulted — Solo mode. Review manually before production."
 - `lean` → skip unless this is a section with HIGH implementation risk (Sections D and H only). For other sections, draft without the agent.
 - `full` → spawn as described below.
 
 **Agent delegation (MANDATORY)**: Before proposing any formulas or balance values, spawn specialist agents via Task in parallel:
-- **Always spawn `systems-designer`**: provide Core Rules from Section C, tuning goals from user, balance context from dependency GDDs. Ask them to propose formulas with variable tables and output ranges.
-- **For economy/cost systems, also spawn `economy-designer`**: provide placement costs, upgrade cost intent, and progression goals. Ask them to validate cost curves and ratios.
+- **Always spawn `game-designer`**: provide Core Rules from Section C, tuning goals from user, balance context from dependency GDDs. Ask them to propose formulas with variable tables and output ranges.
+- **For economy/cost systems, also spawn `game-designer`**: provide placement costs, upgrade cost intent, and progression goals. Ask them to validate cost curves and ratios.
 - Present the specialists' proposals to the user for review via `AskUserQuestion`
 - The user decides; the main session writes to file
 - **Do NOT invent formula values or balance numbers without specialist input.** A user without balance design expertise cannot evaluate raw numbers — they need the specialists' reasoning.
@@ -547,11 +546,11 @@ design question, not a specification.
 - What happens if a player finds an unintended interaction? (Identify degenerate strategies)
 
 **Review mode check** (apply before spawning):
-- `solo` → skip this agent spawn. Draft the section without the specialist. Add a note: "`systems-designer` not consulted — Solo mode. Review manually before production."
+- `solo` → skip this agent spawn. Draft the section without the specialist. Add a note: "`game-designer` not consulted — Solo mode. Review manually before production."
 - `lean` → skip unless this is a section with HIGH implementation risk (Sections D and H only). For other sections, draft without the agent.
 - `full` → spawn as described below.
 
-**Agent delegation (MANDATORY)**: Spawn `systems-designer` via Task before finalising edge cases. Provide: the completed Sections C and D, and ask them to identify edge cases from the formula and rule space that the main session may have missed. For narrative systems, also spawn `narrative-director`. Present their findings and ask the user which to include.
+**Agent delegation (MANDATORY)**: Spawn `game-designer` via Task before finalising edge cases. Provide: the completed Sections C and D, and ask them to identify edge cases from the formula and rule space that the main session may have missed. Present their findings and ask the user which to include.
 
 **Cross-reference**: Check edge cases against dependency GDDs. If a dependency
 defines a floor, cap, or resolution rule that this system could violate, flag it.
@@ -584,7 +583,7 @@ system]". Flag any one-directional dependencies for correction.
 - For each knob, what breaks if it's set too high? Too low?
 - Which knobs interact with each other? (Changing A makes B irrelevant)
 
-**Agent delegation**: If formulas are complex, delegate to `systems-designer`
+**Agent delegation**: If formulas are complex, delegate to `game-designer`
 to derive tuning knobs from the formula variables.
 
 **Cross-reference**: If a dependency GDD lists tuning knobs that affect this system,
@@ -608,15 +607,15 @@ from Section D. Do NOT write "the system works as designed" — every criterion 
 be independently verifiable by a QA tester without reading the GDD.
 
 **Review mode check** (apply before spawning):
-- `solo` → skip this agent spawn. Draft the section without the specialist. Add a note: "`qa-lead` not consulted — Solo mode. Review manually before production."
+- `solo` → skip this agent spawn. Draft the section without the specialist. Add a note: "`qa-tester` not consulted — Solo mode. Review manually before production."
 - `lean` → skip unless this is a section with HIGH implementation risk (Sections D and H only). For other sections, draft without the agent.
 - `full` → spawn as described below.
 
-**Agent delegation (MANDATORY)**: Spawn `qa-lead` via Task before finalising acceptance criteria. Provide: the completed GDD sections C, D, E, and ask them to validate that the criteria are independently testable and cover all core rules and formulas. Surface any gaps or untestable criteria to the user.
+**Agent delegation (MANDATORY)**: Spawn `qa-tester` via Task before finalising acceptance criteria. Provide: the completed GDD sections C, D, E, and ask them to validate that the criteria are independently testable and cover all core rules and formulas. Surface any gaps or untestable criteria to the user.
 
 **Questions to ask**:
 - What's the minimum set of tests that prove this works?
-- What performance budget does this system get? (frame time, memory)
+- What performance budget does this system get? (tick time, request latency, memory)
 - What would a QA tester check first?
 
 **Cross-reference**: Include criteria that verify cross-system interactions work,
@@ -624,42 +623,39 @@ not just this system in isolation.
 
 ---
 
-### Optional Sections: Visual/Audio, UI Requirements, Open Questions
+### Optional Sections: Operational, API/Contract Requirements, Open Questions
 
-These sections are included in the template. Visual/Audio is **REQUIRED** for visual system categories — not optional. Determine the requirement level before asking:
+These sections are included in the template. Operational Requirements are **REQUIRED** for player-facing and stateful service categories — not optional. Determine the requirement level before asking:
 
-**Visual/Audio is REQUIRED (mandatory — do not offer to skip) for these system categories:**
-- Combat, damage, health
-- UI systems (HUD, menus)
-- Animation, character movement
-- Visual effects, particles, shaders
-- Character systems
-- Dialogue, quests, lore
-- Level/world systems
+**Operational Requirements are REQUIRED (mandatory — do not offer to skip) for these system categories:**
+- Combat, damage, health resolution
+- API / endpoint systems
+- Matchmaking, sessions, lobbies
+- Realtime sync, replication
+- Economy, loot, market
+- Persistence, save/load, data
+- Auth, sessions, security
 
-For required systems: **spawn `art-director` via Task** before drafting this section. Provide: system name, game concept, game pillars, art bible sections 1–4 if they exist. Ask them to specify: (1) VFX and visual feedback requirements for this system's events, (2) any animation or visual style constraints, (3) which art bible principles most directly apply to this system. Present their output; do NOT leave this section as `[To be designed]` for visual systems.
+For required systems: **spawn `devops-engineer` via Task** before drafting this section. Provide: system name, game concept, game pillars, existing ADRs if they exist. Ask them to specify: (1) observability and metric requirements for this system's events, (2) any scaling, rate-limit, or availability constraints, (3) which operational principles most directly apply to this system. Present their output; do NOT leave this section as `[To be designed]` for these systems.
 
-For **all other system categories** (Foundation/Infrastructure, Economy, AI/pathfinding, Camera/input), offer the optional sections after the required sections:
+For **all other system categories** (pure formula/tuning systems, internal AI heuristics), offer the optional sections after the required sections:
 
 Use `AskUserQuestion`:
-- "The 8 required sections are complete. Do you want to also define Visual/Audio
-  requirements, UI requirements, or capture open questions?"
+- "The 8 required sections are complete. Do you want to also define Operational
+  requirements, API/Contract requirements, or capture open questions?"
   - Options: "Yes, all three", "Just open questions", "Skip — I'll add these later"
 
-For **Visual/Audio** (non-required systems): Coordinate with `art-director` and `audio-director` if detail is needed. Often a brief note suffices at the GDD stage.
+For **Operational Requirements** (non-required systems): Coordinate with `devops-engineer` and `nodejs-specialist` if detail is needed. Often a brief note suffices at the GDD stage.
 
-> **Asset Spec Flag**: After the Visual/Audio section is written with real content, output this notice:
-> "📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:[system-name]` to produce per-asset visual descriptions, dimensions, and generation prompts from this section."
-
-For **UI Requirements**: Coordinate with `ux-designer` for complex UI systems.
+For **API/Contract Requirements**: Coordinate with `api-specialist` for systems exposing a request/response surface.
 After writing this section, check whether it contains real content (not just
-`[To be designed]` or a note that this system has no UI). If it does have real
-UI requirements, output this flag immediately:
+`[To be designed]` or a note that this system has no external API). If it does have real
+API requirements, output this flag immediately:
 
-> **📌 UX Flag — [System Name]**: This system has UI requirements. In Phase 4
-> (Pre-Production), run `/ux-design` to create a UX spec for each screen or
-> HUD element this system contributes to **before** writing epics. Stories that
-> reference UI should cite `design/ux/[screen].md`, not the GDD directly.
+> **📌 API Flag — [System Name]**: This system exposes a request/response surface. In Phase 4
+> (Pre-Production), have `api-specialist` define the endpoint/contract spec for each route
+> this system contributes **before** writing epics. Stories that reference the API should
+> cite the contract spec, not the GDD directly.
 >
 > Note this in the systems index for this system if you update it.
 
@@ -682,19 +678,19 @@ the source of truth). Verify:
 - Dependencies are listed with interfaces
 - Acceptance criteria are testable
 
-### 5a-bis: Creative Director Pillar Review
+### 5a-bis: Game Designer Pillar Review
 
-**Review mode check** — apply before spawning CD-GDD-ALIGN:
-- `solo` → skip. Note: "CD-GDD-ALIGN skipped — Solo mode." Proceed to Step 5b.
-- `lean` → skip (not a PHASE-GATE). Note: "CD-GDD-ALIGN skipped — Lean mode." Proceed to Step 5b.
+**Review mode check** — apply before spawning GD-GDD-ALIGN:
+- `solo` → skip. Note: "GD-GDD-ALIGN skipped — Solo mode." Proceed to Step 5b.
+- `lean` → skip (not a PHASE-GATE). Note: "GD-GDD-ALIGN skipped — Lean mode." Proceed to Step 5b.
 - `full` → spawn as normal.
 
-Before finalizing the GDD, spawn `creative-director` via Task using gate **CD-GDD-ALIGN** (`.claude/docs/director-gates.md`).
+Before finalizing the GDD, spawn `game-designer` via Task using gate **GD-GDD-ALIGN** (`.claude/docs/director-gates.md`).
 
 Pass: completed GDD file path, game pillars (from `design/gdd/game-concept.md` or `design/gdd/game-pillars.md`), MDA aesthetics target.
 
 Handle verdict per the standard rules in `director-gates.md`. After resolution, record the verdict in the GDD Status header:
-`> **Creative Director Review (CD-GDD-ALIGN)**: APPROVED [date] / CONCERNS (accepted) [date] / REVISED [date]`
+`> **Game Designer Review (GD-GDD-ALIGN)**: APPROVED [date] / CONCERNS (accepted) [date] / REVISED [date]`
 
 ---
 
@@ -790,19 +786,18 @@ orchestrates the overall flow; agents provide expert content.
 
 | System Category | Primary Agent | Supporting Agent(s) |
 |----------------|---------------|---------------------|
-| **Foundation/Infrastructure** (event bus, save/load, scene mgmt, service locator) | `systems-designer` | `gameplay-programmer` (feasibility), `engine-programmer` (engine integration) |
-| Combat, damage, health | `game-designer` | `systems-designer` (formulas), `ai-programmer` (enemy AI), `art-director` (hit feedback visual direction, VFX intent) |
-| Economy, loot, crafting | `economy-designer` | `systems-designer` (curves), `game-designer` (loops) |
-| Progression, XP, skills | `game-designer` | `systems-designer` (curves), `economy-designer` (sinks) |
-| Dialogue, quests, lore | `game-designer` | `narrative-director` (story), `writer` (content), `art-director` (character visual profiles, cinematic tone) |
-| UI systems (HUD, menus) | `game-designer` | `ux-designer` (flows), `ui-programmer` (feasibility), `art-director` (visual style direction), `technical-artist` (render/shader constraints) |
-| Audio systems | `game-designer` | `audio-director` (direction), `sound-designer` (specs) |
-| AI, pathfinding, behavior | `game-designer` | `ai-programmer` (implementation), `systems-designer` (scoring) |
-| Level/world systems | `game-designer` | `level-designer` (spatial), `world-builder` (lore) |
-| Camera, input, controls | `game-designer` | `ux-designer` (feel), `gameplay-programmer` (feasibility) |
-| Animation, character movement | `game-designer` | `art-director` (animation style, pose language), `technical-artist` (rig/blend constraints), `gameplay-programmer` (feel) |
-| Visual effects, particles, shaders | `game-designer` | `art-director` (VFX visual direction), `technical-artist` (performance budget, shader complexity), `systems-designer` (trigger/state integration) |
-| Character systems (stats, archetypes) | `game-designer` | `art-director` (character visual archetype), `narrative-director` (character arc alignment), `systems-designer` (stat formulas) |
+| **Foundation/Infrastructure** (event bus, config/resource loading, service bootstrap, lifecycle) | `game-designer` | `gameplay-programmer` (feasibility), `nodejs-specialist` (runtime integration) |
+| Combat, damage, health resolution | `game-designer` | `game-designer` (formulas), `gameplay-programmer` (server AI), `gameplay-programmer` (authoritative logic) |
+| Economy, loot, crafting | `game-designer` | `game-designer` (curves), `game-designer` (loops) |
+| Progression, XP, skills | `game-designer` | `game-designer` (curves), `game-designer` (sinks) |
+| Persistence, save/load, data | `game-designer` | `database-specialist` (schema, transactions), `nodejs-specialist` (state ownership) |
+| API / endpoint systems | `game-designer` | `api-specialist` (contracts, validation), `game-designer` (rules behind the endpoint) |
+| Matchmaking, sessions, lobbies | `game-designer` | `api-specialist` (session flow), `api-specialist` (transport), `gameplay-programmer` (matchmaking heuristics) |
+| AI, pathfinding, behavior | `game-designer` | `gameplay-programmer` (implementation), `game-designer` (scoring) |
+| Realtime sync, replication | `game-designer` | `api-specialist` (replication), `api-specialist` (tick loop, interest management), `game-designer` (state) |
+| Auth, sessions, security | `game-designer` | `api-specialist` (session/auth flow), `security-engineer` (threat model), `database-specialist` (token storage) |
+| Caching, hot state | `game-designer` | `database-specialist` (Redis, eviction), `nodejs-specialist` (hit-rate budgets) |
+| Character systems (stats, archetypes) | `game-designer` | `game-designer` (stat formulas), `game-designer` (progression alignment) |
 
 **When delegating via Task tool**:
 - Provide: system name, game concept summary, dependency GDD excerpts, the specific

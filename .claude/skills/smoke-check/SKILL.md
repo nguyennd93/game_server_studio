@@ -1,7 +1,7 @@
 ---
 name: smoke-check
 description: "Run the critical path smoke test gate before QA hand-off. Executes the automated test suite, verifies core functionality, and produces a PASS/FAIL report. Run after a sprint's stories are implemented and before manual QA begins. A failed smoke check means the build is not ready for QA."
-argument-hint: "[sprint | quick | --platform pc|console|mobile|all]"
+argument-hint: "[sprint | quick | --platform container|vm|serverless|all]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Write, AskUserQuestion
 model: sonnet
@@ -29,16 +29,17 @@ Arguments can be combined: `/smoke-check sprint --platform console`
 - `sprint` — full smoke check against the current sprint's stories
 - `quick` — skip coverage scan (Phase 3) and Batch 3; use for rapid re-checks
 
-**Platform flag** (`--platform`, default: none):
-- `--platform pc` — add PC-specific checks (keyboard, mouse, windowed mode)
-- `--platform console` — add console-specific checks (gamepad, TV safe zones,
-  platform certification requirements)
-- `--platform mobile` — add mobile-specific checks (touch, portrait/landscape,
-  battery/thermal behaviour)
-- `--platform all` — add all platform variants; output per-platform verdict table
+**Deployment-target flag** (`--platform`, default: none):
+- `--platform container` — add container checks (image boots, env/secrets
+  injected, readiness probe, graceful SIGTERM shutdown)
+- `--platform vm` — add VM/instance checks (process starts under supervisor,
+  config loads, port binding, restart-on-crash)
+- `--platform serverless` — add serverless checks (cold-start within budget,
+  handler init, connection reuse across invocations, timeout handling)
+- `--platform all` — add all deployment-target variants; output per-target verdict table
 
-If `--platform` is provided, Phase 4 adds platform-specific batches and
-Phase 5 outputs a per-platform verdict table in addition to the overall verdict.
+If `--platform` is provided, Phase 4 adds target-specific batches and
+Phase 5 outputs a per-target verdict table in addition to the overall verdict.
 
 ---
 
@@ -54,9 +55,9 @@ Before running anything, understand the environment:
 2. **CI check**: check whether `.github/workflows/` contains a workflow file
    referencing tests. Note in the report whether CI is configured.
 
-3. **Engine detection**: read `.claude/docs/technical-preferences.md` and
-   extract the `Engine:` value. Store this for test command selection in
-   Phase 2.
+3. **Stack detection**: read `.claude/docs/technical-preferences.md` and
+   extract the `Engine:` value (the Node.js/library stack). Store this for
+   reference in the Phase 5 report.
 
 4. **Smoke test list**: check whether `production/qa/smoke-tests.md` or
    `tests/smoke/` exists. If a smoke test list is found, load it for use in
@@ -68,59 +69,45 @@ Before running anything, understand the environment:
    Phase 3 and Phase 4. If not found, note: "No QA plan found. Run
    `/qa-plan sprint` before smoke-checking for best results."
 
-Report findings before proceeding: "Environment: [engine]. Test directory:
+Report findings before proceeding: "Stack: [stack]. Test directory:
 [found / not found]. CI configured: [yes / no]. QA plan: [path / not found]."
 
 ---
 
 ## Phase 2: Run Automated Tests
 
-Attempt to run the test suite via Bash. Select the command based on the engine
-detected in Phase 1:
+Attempt to run the test suite via Bash. First run the type check, then the
+tests:
 
-**Godot 4:**
+**Node.js / TypeScript:**
 ```bash
-godot --headless --script tests/gdunit4_runner.gd 2>&1
+npm run typecheck 2>&1
+npm test 2>&1
 ```
-If the GDUnit4 runner script does not exist at that path, try:
+`npm run typecheck` runs `tsc --noEmit`; `npm test` runs the configured runner
+(`vitest run` or `node --test`). A typecheck failure is a FAIL — the build does
+not compile.
+
+If `npm` scripts are missing or the runner is not installed, fall back to
+checking for recent test result artifacts:
 ```bash
-godot --headless -s addons/gdunit4/GdUnitRunner.gd 2>&1
+ls -t test-results/ 2>/dev/null | head -5
 ```
-If neither path exists, note: "GDUnit4 runner not found — confirm the runner
-path for your test framework."
+If test result files exist (JUnit XML or JSON), read the most recent one and
+parse PASS/FAIL counts.
 
-**Unity:**
-Unity tests require the editor and cannot be run headlessly via shell in most
-environments. Check for recent test result artifacts:
-```bash
-# List most recent test results (bash) — on Windows PowerShell use the fallback below
-ls -t test-results/ 2>/dev/null | head -5 \
-  || powershell -Command "Get-ChildItem test-results/ -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 5 -ExpandProperty Name"
-```
-If test result files exist (XML or JSON), read the most recent one and parse
-PASS/FAIL counts. If no artifacts exist: "Unity tests must be run from the
-editor or CI pipeline. Please confirm test status manually before proceeding."
+**Stack not configured:**
+"Stack not configured in `.claude/docs/technical-preferences.md`. Run
+`/setup-engine` to select the Node.js/library stack, then re-run `/smoke-check`."
 
-**Unreal Engine:**
-```bash
-# List most recent Unreal automation logs (bash) — on Windows PowerShell use the fallback below
-ls -t Saved/Logs/ 2>/dev/null | grep -i "test\|automation" | head -5 \
-  || powershell -Command "Get-ChildItem Saved/Logs/ -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'test|automation' } | Sort-Object LastWriteTime -Descending | Select-Object -First 5 -ExpandProperty Name"
-```
-If no matching log found: "UE automation tests must be run via the Session
-Frontend or CI pipeline. Please confirm test status manually."
+**If the test runner is not available in this environment** (Node not on PATH,
+dependencies not installed, etc.), report clearly:
 
-**Unknown engine / not configured:**
-"Engine not configured in `.claude/docs/technical-preferences.md`. Run
-`/setup-engine` to specify the engine, then re-run `/smoke-check`."
-
-**If the test runner is not available in this environment** (engine binary not
-on PATH, runner script not found, etc.), report clearly:
-
-"Automated tests could not be executed — engine binary not found on PATH.
-Status will be recorded as NOT RUN. Confirm test results from your local IDE
-or CI pipeline. Unconfirmed NOT RUN is treated as PASS WITH WARNINGS, not
-FAIL — the developer must manually confirm results."
+"Automated tests could not be executed — Node/npm not found on PATH or
+dependencies not installed. Status will be recorded as NOT RUN. Confirm test
+results from your local environment or CI pipeline. Unconfirmed NOT RUN is
+treated as PASS WITH WARNINGS, not FAIL — the developer must manually confirm
+results."
 
 Do not treat NOT RUN as an automatic FAIL. Record it as a warning. The
 developer's manual confirmation in Phase 4 can resolve it.
@@ -159,7 +146,7 @@ Assign a coverage status to each story:
 | Status | Meaning |
 |--------|---------|
 | **COVERED** | A test file was found matching this story's system and scope |
-| **MANUAL** | Story type is Visual/Feel or UI; a test evidence document was found |
+| **MANUAL** | Story type is Load or Soak; a metrics/evidence document was found |
 | **MISSING** | Logic or Integration story with no matching test file |
 | **EXPECTED** | Config/Data story — no test file required; spot-check is sufficient |
 | **UNKNOWN** | Story file missing or unreadable |
@@ -189,10 +176,10 @@ Use `AskUserQuestion` to batch-verify. Keep to at most 3 calls.
 question: "Core stability — select any items that FAILED (leave all unselected if everything passed):"
 multiSelect: true
 options:
-  - "Game does not launch or crashes before reaching the main menu"
-  - "New game / session fails to start"
-  - "Main menu does not respond to inputs"
-  - "Crash or hang observed during basic navigation"
+  - "Server fails to boot or crashes before reaching \"listening\""
+  - "Health check endpoint does not return 200"
+  - "A basic request/response round-trip fails"
+  - "Crash, hang, or unhandled rejection observed during basic requests"
 ```
 
 For any selected item, ask the user to briefly describe what failed before generating the report.
@@ -215,9 +202,9 @@ For any selected item, ask the user to briefly describe what broke before genera
 question: "Data integrity and performance — select any items that FAILED or were skipped (leave all unselected if everything passed):"
 multiSelect: true
 options:
-  - "Save / load — FAILED (data loss or corruption observed)"
-  - "Save / load — N/A (save system not yet implemented)"
-  - "Frame rate drops or hitches observed — FAILED"
+  - "Persistence write/read-back — FAILED (data loss or corruption observed)"
+  - "Persistence — N/A (data layer not yet implemented)"
+  - "Latency/throughput regression or memory growth observed — FAILED"
   - "Performance not checked this session"
 ```
 
@@ -225,43 +212,43 @@ For any FAILED item selected, ask the user to describe what broke before generat
 
 Record each response verbatim for the Phase 5 report.
 
-**Platform Batches** *(run only if `--platform` argument was provided)*:
+**Deployment-target Batches** *(run only if `--platform` argument was provided)*:
 
-**PC platform** (`--platform pc` or `--platform all`):
+**Container target** (`--platform container` or `--platform all`):
 ```
-question: "PC Platform — select any items that FAILED (leave all unselected if everything passed):"
+question: "Container Target — select any items that FAILED (leave all unselected if everything passed):"
 multiSelect: true
 options:
-  - "Keyboard controls — FAILED (describe issue after)"
-  - "Mouse input or cursor visibility — FAILED (describe issue after)"
-  - "Windowed / fullscreen mode — FAILED (describe issue after)"
-  - "Resolution change — FAILED (describe issue after)"
+  - "Image boots and process reaches \"listening\" — FAILED (describe issue after)"
+  - "Environment variables / secrets injected correctly — FAILED (describe issue after)"
+  - "Readiness / liveness probe passes — FAILED (describe issue after)"
+  - "Graceful shutdown on SIGTERM (connections drained) — FAILED (describe issue after)"
 ```
 
 For any selected item, ask the user to briefly describe what failed before generating the report.
 
-**Console platform** (`--platform console` or `--platform all`):
+**VM / instance target** (`--platform vm` or `--platform all`):
 ```
-question: "Console Platform — select any items that FAILED (leave all unselected if everything passed):"
+question: "VM / Instance Target — select any items that FAILED (leave all unselected if everything passed):"
 multiSelect: true
 options:
-  - "Gamepad input — FAILED (describe issue after)"
-  - "UI outside TV safe zone / text clipped — FAILED (describe what is clipped after)"
-  - "Keyboard/mouse fallback shown to gamepad user — FAILED (describe after)"
-  - "Cold start (no prior save) — FAILED (describe issue after)"
+  - "Process starts under the supervisor (systemd/pm2) — FAILED (describe issue after)"
+  - "Config file / environment loads correctly — FAILED (describe issue after)"
+  - "Port binding succeeds (no conflict) — FAILED (describe issue after)"
+  - "Restart-on-crash policy works — FAILED (describe issue after)"
 ```
 
 For any selected item, ask the user to briefly describe what failed before generating the report.
 
-**Mobile platform** (`--platform mobile` or `--platform all`):
+**Serverless target** (`--platform serverless` or `--platform all`):
 ```
-question: "Mobile Platform — select any items that FAILED (leave all unselected if everything passed):"
+question: "Serverless Target — select any items that FAILED (leave all unselected if everything passed):"
 multiSelect: true
 options:
-  - "Touch controls — FAILED (describe issue after)"
-  - "Orientation change (portrait ↔ landscape) — FAILED (describe what breaks after)"
-  - "Background / foreground transition (home button) — FAILED (describe issue after)"
-  - "Performance / thermal throttling on target device — FAILED (describe after)"
+  - "Cold start within budget — FAILED (describe issue after)"
+  - "Handler initialization / dependency wiring — FAILED (describe what breaks after)"
+  - "Connection reuse across invocations (no pool exhaustion) — FAILED (describe issue after)"
+  - "Invocation timeout / retry handling — FAILED (describe issue after)"
 ```
 
 For any selected item, ask the user to briefly describe what failed before generating the report.
@@ -276,7 +263,7 @@ Assemble the full smoke check report:
 ## Smoke Check Report
 **Date**: [date]
 **Sprint**: [sprint name / number, or "Not identified"]
-**Engine**: [engine]
+**Stack**: [stack]
 **QA Plan**: [path, or "Not found — run /qa-plan first"]
 **Argument**: [sprint | quick | blank]
 
@@ -300,8 +287,8 @@ will determine whether the automated test row contributes to a FAIL verdict."
 
 | Story | Type | Test File | Coverage Status |
 |-------|------|-----------|----------------|
-| [title] | Logic | `tests/unit/[system]/[slug]_test.[ext]` | COVERED |
-| [title] | Visual/Feel | `tests/evidence/[slug]-screenshots.md` | MANUAL |
+| [title] | Logic | `tests/unit/[system]/[slug]_test.ts` | COVERED |
+| [title] | Load | `production/qa/load-[slug].md` | MANUAL |
 | [title] | Logic | — | MISSING ⚠ |
 | [title] | Config/Data | — | EXPECTED |
 
@@ -311,11 +298,11 @@ will determine whether the automated test row contributes to a FAIL verdict."
 
 ### Manual Smoke Checks
 
-- [x] Game launches without crash — PASS
-- [x] New game starts — PASS
-- [x] [Core mechanic] — PASS
+- [x] Server boots and reaches "listening" — PASS
+- [x] Health check endpoint returns 200 — PASS
+- [x] [Core system] — PASS
 - [ ] [Other check] — FAIL: [user's description]
-- [x] Save / load — PASS
+- [x] Persistence write/read-back — PASS
 - [-] Performance — not checked this session
 
 ---
@@ -326,23 +313,23 @@ Stories that must have test evidence before they can be marked COMPLETE via
 `/story-done`:
 
 - **[story title]** (`[path]`) — Logic story has no test file.
-  Expected location: `tests/unit/[system]/[story-slug]_test.[ext]`
+  Expected location: `tests/unit/[system]/[story-slug]_test.ts`
 
 [If none:] "All Logic and Integration stories have test coverage."
 
 ---
 
-### Platform-Specific Results *(only if `--platform` was provided)*
+### Deployment-Target Results *(only if `--platform` was provided)*
 
-| Platform | Checks Run | Passed | Failed | Platform Verdict |
+| Target | Checks Run | Passed | Failed | Target Verdict |
 |----------|-----------|--------|--------|-----------------|
-| PC | [N] | [N] | [N] | PASS / FAIL |
-| Console | [N] | [N] | [N] | PASS / FAIL |
-| Mobile | [N] | [N] | [N] | PASS / FAIL |
+| Container | [N] | [N] | [N] | PASS / FAIL |
+| VM / instance | [N] | [N] | [N] | PASS / FAIL |
+| Serverless | [N] | [N] | [N] | PASS / FAIL |
 
-**Platform notes**: [any platform-specific observations not captured in pass/fail]
+**Target notes**: [any target-specific observations not captured in pass/fail]
 
-Any platform with one or more FAIL checks contributes to the overall FAIL verdict.
+Any target with one or more FAIL checks contributes to the overall FAIL verdict.
 
 ---
 

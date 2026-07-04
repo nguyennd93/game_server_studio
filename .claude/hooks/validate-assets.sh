@@ -1,13 +1,14 @@
 #!/bin/bash
-# Claude Code PostToolUse hook: Validates asset files after Write/Edit
-# Checks naming conventions for files in assets/ directory
+# Claude Code PostToolUse hook: Validates data-driven config after Write/Edit
+# Checks naming conventions and JSON validity for files in config/ directory
+# (server project — no client assets; gameplay values live in config/)
 #
 # Exit behavior:
 #   exit 0 = success or advisory warnings only (non-blocking)
 #   exit 1 = blocking error (build-breaking issues: invalid JSON, missing required fields)
 #
 # Input schema (PostToolUse for Write/Edit):
-# { "tool_name": "Write", "tool_input": { "file_path": "assets/data/foo.json", "content": "..." } }
+# { "tool_name": "Write", "tool_input": { "file_path": "config/foo.json", "content": "..." } }
 
 INPUT=$(cat)
 
@@ -21,8 +22,8 @@ fi
 # Normalize path separators (Windows backslash to forward slash)
 FILE_PATH=$(echo "$FILE_PATH" | sed 's|\\|/|g')
 
-# Only check files in assets/
-if ! echo "$FILE_PATH" | grep -qE '(^|/)assets/'; then
+# Only check files in config/
+if ! echo "$FILE_PATH" | grep -qE '(^|/)config/'; then
     exit 0
 fi
 
@@ -37,9 +38,9 @@ if echo "$FILENAME" | grep -qE '[A-Z[:space:]-]'; then
     WARNINGS="$WARNINGS\n  NAMING: $FILE_PATH must be lowercase with underscores (got: $FILENAME)"
 fi
 
-# BLOCKING: Check JSON validity for data files
+# BLOCKING: Check JSON validity for config data files
 # Invalid JSON will break runtime loading -- this is a build-breaking error
-if echo "$FILE_PATH" | grep -qE '(^|/)assets/data/.*\.json$'; then
+if echo "$FILE_PATH" | grep -qE '(^|/)config/.*\.json$'; then
     if [ -f "$FILE_PATH" ]; then
         # Find a working Python command
         PYTHON_CMD=""
@@ -60,12 +61,12 @@ fi
 
 # Report warnings (advisory -- non-blocking)
 if [ -n "$WARNINGS" ]; then
-    echo -e "=== Asset Validation: Warnings ===$WARNINGS\n==================================\n(Warnings are advisory. Fix before final commit.)" >&2
+    echo -e "=== Config Validation: Warnings ===$WARNINGS\n===================================\n(Warnings are advisory. Fix before final commit.)" >&2
 fi
 
 # Report errors and block if any build-breaking issues found
 if [ -n "$ERRORS" ]; then
-    echo -e "=== Asset Validation: ERRORS (Blocking) ===$ERRORS\n===========================================\nFix these errors before proceeding." >&2
+    echo -e "=== Config Validation: ERRORS (Blocking) ===$ERRORS\n============================================\nFix these errors before proceeding." >&2
     exit 1
 fi
 

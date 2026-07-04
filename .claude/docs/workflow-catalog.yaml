@@ -28,13 +28,13 @@ phases:
         description: "Explore the game concept using MDA, verb-first, and player psychology frameworks"
 
       - id: engine-setup
-        name: "Engine Setup"
+        name: "Runtime & Stack Setup"
         command: /setup-engine
         required: true
         artifact:
           glob: ".claude/docs/technical-preferences.md"
-          pattern: "Engine: [^[]"
-        description: "Configure engine, pin version, set naming conventions and performance budgets"
+          pattern: "Runtime.*Node.js"
+        description: "Confirm the Node.js/TypeScript runtime, select the server stack, set naming conventions and performance budgets"
 
       - id: game-concept
         name: "Game Concept Document"
@@ -49,14 +49,6 @@ phases:
         command: /design-review
         required: false
         description: "Validate the game concept (recommended before proceeding)"
-
-      - id: art-bible
-        name: "Art Bible"
-        command: /art-bible
-        required: true
-        artifact:
-          glob: "design/art/art-bible.md"
-        description: "Author the visual identity specification (9 sections). Uses the Visual Identity Anchor produced by /brainstorm. Run after game concept is formed, before systems design."
 
       - id: map-systems
         name: "Systems Map"
@@ -104,7 +96,7 @@ phases:
 
   technical-setup:
     label: "Technical Setup"
-    description: "Architecture decisions, visual identity specification, accessibility foundations, engine validation"
+    description: "Architecture decisions, ADRs, control manifest, runtime/stack validation"
     next_phase: pre-production
     steps:
       - id: create-architecture
@@ -141,51 +133,11 @@ phases:
           glob: "docs/architecture/control-manifest.md"
         description: "Flat programmer rules sheet generated from all Accepted ADRs"
 
-      - id: accessibility-doc
-        name: "Accessibility Requirements"
-        required: true
-        artifact:
-          glob: "design/accessibility-requirements.md"
-        description: "Commit accessibility tier (Basic/Standard/Comprehensive/Exemplary) and feature matrix. UX specs (Phase 4) reference this tier."
-
   pre-production:
     label: "Pre-Production"
-    description: "Visual entity inventory, UX specs, asset specs, prototype the core mechanic, define stories, validate fun"
+    description: "Prototype the core mechanic, define epics and stories, validate the full server loop"
     next_phase: production
     steps:
-      - id: entity-inventory
-        name: "Visual Entity & Screen Inventory"
-        command: /asset-spec
-        required: false
-        artifact:
-          glob: "design/assets/entity-inventory.md"
-        description: "Enumerate everything the game needs visually: entities (characters, enemies, buildings, environment pieces), UI screens, HUD elements, panels. Run /asset-spec with no arguments to start a collaborative inventory session — brief or detailed based on your responses. Reads GDDs and art bible to propose a starting list; you add, remove, and adjust. Becomes the source of truth for all art and UX work. Not required if the game has very few distinct visual elements."
-
-      - id: asset-spec
-        name: "Asset Specs"
-        command: /asset-spec
-        required: false
-        repeatable: true
-        artifact:
-          glob: "design/assets/asset-manifest.md"
-        description: "Generate per-asset visual specifications and AI generation prompts. Run once per entity, system, level, or character. If no source doc exists, /asset-spec interviews you inline — no narrative document required."
-
-      - id: ux-design
-        name: "UX Specs (key screens)"
-        command: /ux-design
-        required: true
-        repeatable: true
-        artifact:
-          glob: "design/ux/*.md"
-          min_count: 3
-        description: "Author UX specs for the screens identified in the entity inventory (or GDDs if no inventory). Minimum required: main menu, core gameplay HUD, pause menu. Add more screens as the inventory identifies them. Reads input method and platform from technical-preferences.md."
-
-      - id: ux-review
-        name: "UX Review"
-        command: /ux-review
-        required: true
-        description: "Validate all key screen UX specs for GDD alignment and accessibility tier compliance. Run before creating epics."
-
       - id: prototype
         name: "Prototype"
         command: /prototype
@@ -220,7 +172,7 @@ phases:
         command: /test-setup
         required: false
         artifact:
-          note: "Check tests/ directory for engine-specific test framework scaffold"
+          note: "Check tests/ directory for the Node.js/TypeScript test framework scaffold"
         description: "Scaffold the test framework and CI pipeline once before the first sprint. Leads to /test-helpers for fixture generation, /qa-plan per epic, and /smoke-check per sprint."
 
       - id: sprint-plan
@@ -239,7 +191,7 @@ phases:
         artifact:
           glob: "prototypes/*/REPORT.md"
           min_count: 1
-        description: "Build and playtest a vertical slice — a complete end-to-end pass through the core loop. Recommended before committing epics and stories to production. Skipping is a valid solo dev call but increases risk of late-stage design pivots. If built, must be played and documented before advancing."
+        description: "Build and exercise a vertical slice — a complete end-to-end pass through the server loop under load. Recommended before committing epics and stories to production. Skipping is a valid solo dev call but increases risk of late-stage design pivots. If built, must be run and documented before advancing."
 
   production:
     label: "Production"
@@ -309,7 +261,7 @@ phases:
         name: "Team Orchestration (optional)"
         required: false
         repeatable: true
-        description: "Coordinate multiple agents on a complex feature. Use: /team-combat, /team-narrative, /team-ui, /team-audio, /team-level, /team-live-ops, /team-qa. Run when a feature spans multiple agent domains."
+        description: "Coordinate multiple agents on a complex feature. Use: /team-live-ops, /team-qa, /team-polish. Run when a feature spans multiple agent domains."
 
       - id: scope-check
         name: "Scope Check"
@@ -329,14 +281,14 @@ phases:
 
   polish:
     label: "Polish"
-    description: "Performance, balance, playtesting, bug fixing"
+    description: "Performance, balance, load/soak testing, bug fixing"
     next_phase: release
     steps:
       - id: perf-profile
         name: "Performance Profile"
         command: /perf-profile
         required: false
-        description: "Profile and optimize CPU/GPU/memory bottlenecks"
+        description: "Profile and optimize CPU/memory/latency bottlenecks under load"
 
       - id: balance-check
         name: "Balance Check"
@@ -344,26 +296,20 @@ phases:
         required: false
         description: "Analyze game balance formulas and data for outliers and broken progressions"
 
-      - id: asset-audit
-        name: "Asset Audit"
-        command: /asset-audit
-        required: false
-        description: "Verify naming conventions, file format standards, and size budgets"
-
-      - id: playtest-polish
-        name: "Playtest Sessions (×3)"
-        command: /playtest-report
+      - id: soak-polish
+        name: "Soak Tests (×3)"
+        command: /soak-test
         required: true
         artifact:
-          glob: "production/playtests/*.md"
+          glob: "production/qa/soak-*.md"
           min_count: 3
-        description: "Cover: new player experience, mid-game systems, difficulty curve"
+        description: "Cover: sustained concurrency, peak load, and long-running stability (slow leaks, drift)"
 
       - id: team-polish
         name: "Polish Team Pass"
         command: /team-polish
         required: true
-        description: "Coordinated polish pass across performance, audio, visual, and UX"
+        description: "Coordinated polish pass across performance, database, runtime, and QA"
 
   release:
     label: "Release"

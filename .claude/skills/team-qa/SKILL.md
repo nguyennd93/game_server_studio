@@ -1,11 +1,11 @@
 ---
 name: team-qa
-description: "Orchestrate the QA team through a full testing cycle. Coordinates qa-lead (strategy + test plan) and qa-tester (test case writing + bug reporting) to produce a complete QA package for a sprint or feature. Covers: test plan generation, test case writing, smoke check gate, manual QA execution, and sign-off report."
+description: "Orchestrate the QA team through a full testing cycle. Coordinates qa-tester (strategy + test plan) and qa-tester (test case writing + bug reporting) to produce a complete QA package for a sprint or feature. Covers: test plan generation, test case writing, smoke check gate, manual QA execution, and sign-off report."
 argument-hint: "[sprint | feature: system-name] [--review full|lean|solo]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Task, AskUserQuestion
 model: sonnet
-agent: qa-lead
+agent: qa-tester
 ---
 
 When this skill is invoked, orchestrate the QA team through a structured testing cycle.
@@ -23,20 +23,20 @@ The user must approve before moving to the next phase.
 
 Modes:
 - `full` — spawn all director and lead gates as described
-- `lean` — skip director gates unless they are PHASE-GATE type (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GATE, AD-PHASE-GATE)
+- `lean` — skip director gates unless they are PHASE-GATE type (TD-PHASE-GATE, PR-PHASE-GATE)
 - `solo` — skip all director gate spawning entirely; run the skill without any agent gates
 
 Store the resolved mode for use in all subsequent phases.
 
 ## Team Composition
 
-- **qa-lead** — QA strategy, test plan generation, story classification, sign-off report
+- **qa-tester** — QA strategy, test plan generation, story classification, sign-off report
 - **qa-tester** — Test case writing, bug report writing, manual QA documentation
 
 ## How to Delegate
 
 Use the Task tool to spawn each team member as a subagent:
-- `subagent_type: qa-lead` — Strategy, planning, classification, sign-off
+- `subagent_type: qa-tester` — Strategy, planning, classification, sign-off
 - `subagent_type: qa-tester` — Test case writing and bug report writing
 
 Always provide full context in each agent's prompt (story file paths, QA plan path, scope constraints). Launch independent qa-tester tasks in parallel where possible (e.g., multiple stories in Phase 5 can be scaffolded simultaneously).
@@ -57,11 +57,11 @@ Before doing anything else, gather the full scope:
 3. Count stories found and report to the user:
    > "QA cycle starting for [sprint/feature]. Found [N] stories. Current stage: [stage]. Ready to begin QA strategy?"
 
-### Phase 2: QA Strategy (qa-lead)
+### Phase 2: QA Strategy (qa-tester)
 
-Spawn `qa-lead` via Task to review all in-scope stories and produce a QA strategy.
+Spawn `qa-tester` via Task to review all in-scope stories and produce a QA strategy.
 
-Prompt the qa-lead to:
+Prompt the qa-tester to:
 - Read each story file
 - Classify each story by type: **Logic** / **Integration** / **Visual/Feel** / **UI** / **Config/Data**
 - Identify which stories require automated test evidence vs. manual QA
@@ -75,9 +75,9 @@ Prompt the qa-lead to:
 
   **Smoke Check**: [PASS / PASS WITH WARNINGS / FAIL / UNKNOWN] — [source: `production/qa/smoke-[date].md` or "no report found"] — [details if not PASS]
 
-If the smoke check result is **FAIL**, the qa-lead must list the failures prominently. QA cannot proceed past the strategy phase with a failed smoke check.
+If the smoke check result is **FAIL**, the qa-tester must list the failures prominently. QA cannot proceed past the strategy phase with a failed smoke check.
 
-Present the qa-lead's full strategy to the user, then use `AskUserQuestion`:
+Present the qa-tester's full strategy to the user, then use `AskUserQuestion`:
 
 ```
 question: "QA Strategy Review"
@@ -169,7 +169,7 @@ After collecting all results, summarize:
 
 ### Phase 6: QA Sign-Off Report
 
-Spawn `qa-lead` via Task to produce the sign-off report using all results from Phases 4–6.
+Spawn `qa-tester` via Task to produce the sign-off report using all results from Phases 4–6.
 
 The sign-off report format:
 

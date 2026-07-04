@@ -3,7 +3,7 @@ name: perf-profile
 description: "Structured performance profiling workflow. Identifies bottlenecks, measures against budgets, and generates optimization recommendations with priority rankings."
 argument-hint: "[system-name or 'full']"
 user-invocable: true
-agent: performance-analyst
+agent: nodejs-specialist
 allowed-tools: Read, Glob, Grep, Bash
 model: sonnet
 ---
@@ -21,42 +21,42 @@ Read the argument:
 
 Check for existing performance targets in design docs or CLAUDE.md:
 
-- Target FPS (e.g., 60fps = 16.67ms frame budget)
-- Memory budget (total and per-system)
-- Load time targets
-- Draw call budgets
-- Network bandwidth limits (if multiplayer)
+- Tick budget / tick rate (e.g., 20 ticks/s = 50ms tick budget)
+- Request latency targets (p50 / p99)
+- Throughput targets (requests/s) and connections per process
+- Memory/GC budget (heap ceiling, acceptable GC pause)
+- Event-loop lag ceiling
+- DB query time budget (p95)
 
 ---
 
 ## Phase 3: Analyze Codebase
 
 **CPU Profiling Targets:**
-- `_process()` / `Update()` / `Tick()` functions — list all and estimate cost
+- Tick-loop / request-handler functions — list all and estimate cost
 - Nested loops over large collections
-- String operations in hot paths
-- Allocation patterns in per-frame code
-- Unoptimized search/sort over game entities
-- Expensive physics queries (raycasts, overlaps) every frame
+- Synchronous work blocking the event loop
+- Allocation patterns in hot request/tick paths
+- Unoptimized search/sort over in-memory game state
+- Expensive per-request DB or cache calls that could be batched
 
 **Memory Profiling Targets:**
 - Large data structures and their growth patterns
-- Texture/asset memory footprint estimates
-- Object pool vs instantiate/destroy patterns
-- Leaked references (objects that should be freed but aren't)
+- Per-connection / per-session memory footprint estimates
+- Object pool vs allocate/discard patterns in hot paths
+- Leaked references (objects retained past their lifetime)
 - Cache sizes and eviction policies
 
-**Rendering Targets (if applicable):**
-- Draw call estimates
-- Overdraw from overlapping transparent objects
-- Shader complexity
-- Unoptimized particle systems
-- Missing LODs or occlusion culling
+**Concurrency & Event Loop Targets:**
+- Event-loop lag under load
+- Unbounded concurrency / missing backpressure
+- Blocking async boundaries (sync FS/crypto/JSON in the request path)
+- Promise/timer churn in hot paths
 
 **I/O Targets:**
-- Save/load performance
-- Asset loading patterns (sync vs async)
-- Network message frequency and size
+- Persistence read/write performance (Postgres, Redis)
+- Config/resource loading patterns (sync vs async)
+- Network message frequency and payload size
 
 ---
 
@@ -69,10 +69,11 @@ Generated: [Date]
 ### Performance Budgets
 | Metric | Budget | Estimated Current | Status |
 |--------|--------|-------------------|--------|
-| Frame time | [16.67ms] | [estimate] | [OK/WARNING/OVER] |
-| Memory | [target] | [estimate] | [OK/WARNING/OVER] |
-| Load time | [target] | [estimate] | [OK/WARNING/OVER] |
-| Draw calls | [target] | [estimate] | [OK/WARNING/OVER] |
+| Tick time | [50ms] | [estimate] | [OK/WARNING/OVER] |
+| p99 latency | [target] | [estimate] | [OK/WARNING/OVER] |
+| Throughput | [target req/s] | [estimate] | [OK/WARNING/OVER] |
+| Memory / GC | [target] | [estimate] | [OK/WARNING/OVER] |
+| DB query p95 | [target] | [estimate] | [OK/WARNING/OVER] |
 
 ### Hotspots Identified
 | # | Location | Issue | Estimated Impact | Fix Effort |
@@ -122,5 +123,6 @@ This skill is read-only — no files are written. Verdict: **COMPLETE** — perf
 ### Rules
 - Never optimize without measuring first — gut feelings about performance are unreliable
 - Recommendations must include estimated impact — "make it faster" is not actionable
-- Profile on target hardware, not just development machines
+- Profile against production-like load, not just a local dev machine
+- Confirm candidates with runtime profiling: `node --prof`, `clinic`, `0x`, `node --inspect`, or `perf_hooks` — never optimize on static analysis alone
 - Static analysis (this skill) identifies candidates; runtime profiling confirms

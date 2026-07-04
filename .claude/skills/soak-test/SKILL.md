@@ -14,13 +14,14 @@ with specific observation goals. Unlike a smoke check (broad critical path,
 ~10 min) or a single-feature playtest (~30 min), a soak test runs for **30
 minutes to several hours** to surface:
 
-- **Memory leaks** — gradual heap growth that only appears after scene transitions
-- **Performance drift** — frame time degradation that worsens over time
+- **Memory leaks** — gradual heap growth that only appears after many
+  requests or session churn
+- **Performance drift** — p99 latency or event-loop lag degradation that worsens over time
 - **State accumulation bugs** — issues that only appear after N repetitions
-  of a mechanic (inventory full, score overflow, AI state corruption)
-- **Fun fatigue** — mechanics that feel good in a first session but grow
-  repetitive over extended play
-- **Content exhaustion** — the point where players run out of novel content
+  of an operation (unbounded caches, counter overflow, stale sessions, AI state corruption)
+- **Resource exhaustion** — connection-pool, socket, or file-handle leaks that
+  only surface after sustained load
+- **Balance drift** — economy or progression values that degrade over a long-running session
 
 **This skill generates the observation protocol and analysis harness — the
 human does the actual playing.**
@@ -53,8 +54,8 @@ human does the actual playing.**
 ## 2. Load Context
 
 Read:
-- `.claude/docs/technical-preferences.md` — engine (for engine-specific memory
-  monitoring guidance), performance budgets (memory ceiling, target FPS)
+- `.claude/docs/technical-preferences.md` — stack (for memory/GC monitoring
+  guidance), performance budgets (memory ceiling, latency/throughput targets)
 - `design/gdd/game-concept.md` — intended session length (for comparison against
   soak duration), core loop description
 - Most recent file in `production/playtests/` — prior playtest findings
@@ -64,8 +65,8 @@ Read:
 
 Note any performance budget targets from technical-preferences.md:
 - Memory ceiling: [N MB, or "not set"]
-- Target FPS: [N, or "not set"]
-- Frame budget: [N ms, or "not set"]
+- Latency budget (p99): [N ms, or "not set"]
+- Throughput target: [N req/s, or "not set"]
 
 ---
 
@@ -87,44 +88,43 @@ Phase 4.
 
 ### Memory / Stability observation items (if focus = memory or all)
 
-Engine-specific monitoring guidance:
+Node.js monitoring guidance:
 
-**Godot 4:**
-- Open Debugger → Monitors tab; track `Memory → Static Memory` and
-  `Object Count → Objects` across checkpoints
-- Record: Static Memory (KB), Object Count, Orphan Nodes count
-- Alert threshold: Memory growth > 20% from T+0 after the first 15 minutes
-  (some growth on load is expected; sustained growth indicates a leak)
-- Note: `Performance.get_monitor(Performance.MEMORY_STATIC)` returns bytes
-  in Godot 4.6
+**Process memory / heap:**
+- Sample `process.memoryUsage()` at each checkpoint (expose via a metrics
+  endpoint, or read from your APM/dashboard: RSS, `heapUsed`, `heapTotal`,
+  `external`, `arrayBuffers`)
+- Record: RSS (MB), Heap Used (MB), active handles/requests
+  (`process._getActiveHandles().length`), event-loop lag (ms)
+- Alert threshold: Heap Used growth > 20% from T+0 after the first 15 minutes
+  (some growth on warm-up is expected; sustained monotonic growth indicates a leak)
 
-**Unity:**
-- Open Memory Profiler (Window → Analysis → Memory Profiler)
-- Record: Total Reserved Memory (MB), GC Allocated (MB), Object Count at each checkpoint
-- Alert threshold: GC Allocated growing monotonically across 3+ checkpoints
-
-**Unreal Engine:**
-- Use `stat memory` console command at each checkpoint
-- Record: Physical Memory Used (MB), Physical Memory Available
-- Alert threshold: Physical Memory Used growth > 50MB over the full soak
+**Deeper diagnosis (when a leak is suspected):**
+- Capture V8 heap snapshots at two checkpoints (`--inspect` + Chrome DevTools,
+  or `v8.writeHeapSnapshot()`) and diff retained objects
+- Run under `clinic doctor` / `clinic heapprofiler` or `node --prof` for a
+  sustained window to attribute growth to a specific allocation site
+- Alert threshold: GC pauses lengthening or `heapUsed` climbing across 3+
+  checkpoints without returning after major GC
 
 ### Stability observation items (if focus = stability or all)
 
 At each checkpoint, note:
-- [ ] No crash, hang, or freeze occurred since last checkpoint
-- [ ] Frame rate still within target budget ([target FPS] fps)
-- [ ] Audio still playing correctly (no desync or silence)
-- [ ] All HUD elements still rendering correctly
-- [ ] Input responding as expected (no input loss or lag spike)
+- [ ] No crash, hang, or unhandled rejection since last checkpoint
+- [ ] p99 latency still within target budget ([latency budget] ms)
+- [ ] Throughput still within target ([throughput target] req/s, no error-rate spike)
+- [ ] No connection pool / socket exhaustion (DB, Redis, upstream clients)
+- [ ] Event-loop lag stable (no growing delay)
 
 ### Balance / fatigue observation items (if focus = balance or all)
 
-Collect subjective observations at each checkpoint:
-- [ ] Core mechanic still feels rewarding (Y/N)
-- [ ] Perceived difficulty level: [too easy / appropriate / too hard]
-- [ ] Any "I've seen this before" moments since last checkpoint? (novel content exhaustion)
-- [ ] Any moment of frustration since last checkpoint? Note cause.
-- [ ] Any moment of peak engagement since last checkpoint? Note cause.
+Collect observations at each checkpoint (server-authoritative state over time):
+- [ ] Core system still resolves correctly (Y/N)
+- [ ] Perceived difficulty / economy balance: [too easy / appropriate / too hard]
+- [ ] Any state-accumulation drift since last checkpoint? (unbounded growth,
+      counter overflow, stale sessions)
+- [ ] Any error or degraded response since last checkpoint? Note cause.
+- [ ] Any throughput/latency inflection point since last checkpoint? Note cause.
 
 ---
 
@@ -136,7 +136,7 @@ Collect subjective observations at each checkpoint:
 > **Date**: [date]
 > **Duration**: [duration]
 > **Focus**: [memory | stability | balance | all]
-> **Engine**: [engine]
+> **Stack**: [stack]
 > **Generated by**: /soak-test
 
 ---
@@ -145,25 +145,25 @@ Collect subjective observations at each checkpoint:
 
 Before starting the soak:
 
-- [ ] Game is running from a **fresh launch** (not resumed from a prior session)
-- [ ] All background applications closed (minimise OS memory interference)
-- [ ] Performance monitoring tool open and recording:
-  - **Godot**: Debugger → Monitors tab → Memory section visible
-  - **Unity**: Memory Profiler window open
-  - **Unreal**: `stat memory` ready in console
+- [ ] Server is running from a **fresh start** (not resumed from a prior process)
+- [ ] Load generator ready (or a client/human driving sustained traffic)
+- [ ] Metrics monitoring in place and recording:
+  - Process metrics endpoint or APM dashboard exposing `process.memoryUsage()`
+  - Event-loop lag and p99 latency tracked (e.g. via your metrics middleware)
+  - `--inspect` available for heap snapshots if a leak is suspected
 - [ ] Soak target confirmed: [session design intent from game concept]
 - [ ] Prior known issues to watch for: [from most recent playtest / qa-plan]
 
 ---
 
-## Baseline (T+0) — Record Before Playing
+## Baseline (T+0) — Record Before Load
 
 | Metric | Baseline Value |
 |--------|---------------|
-| Memory / Heap | [record before first frame of gameplay] |
-| Object Count | [record] |
-| FPS (first 30 seconds) | [record] |
-| [Engine-specific metric] | [record] |
+| RSS / Heap Used | [record before the first sustained request] |
+| Active handles/requests | [record] |
+| p99 latency (first 30 seconds) | [record] |
+| Event-loop lag | [record] |
 
 ---
 
@@ -175,23 +175,23 @@ Before starting the soak:
 
 | Metric | Value | Δ from Baseline | Alert? |
 |--------|-------|-----------------|--------|
-| Memory / Heap | | | |
-| Object Count | | | |
-| FPS | | | |
-| Crashes / Hangs | | | |
+| RSS / Heap Used | | | |
+| Active handles/requests | | | |
+| p99 latency | | | |
+| Crashes / Unhandled rejections | | | |
 
 **Stability checks**:
-- [ ] No crash or hang since last checkpoint
-- [ ] Frame rate within budget ([N] fps target)
-- [ ] Audio correct
-- [ ] HUD rendering correctly
-- [ ] Input responding correctly
+- [ ] No crash, hang, or unhandled rejection since last checkpoint
+- [ ] p99 latency within budget ([N] ms target)
+- [ ] Throughput within target (no error-rate spike)
+- [ ] No connection pool / socket exhaustion
+- [ ] Event-loop lag stable
 
 **Balance / Fatigue** *(if applicable)*:
-- Core mechanic still rewarding: Y / N
-- Difficulty perception: too easy / appropriate / too hard
-- Notable moments: [note any peak engagement or frustration]
-- Content exhaustion signs: Y / N — [describe]
+- Core system still resolves correctly: Y / N
+- Difficulty / economy balance: too easy / appropriate / too hard
+- Notable inflections: [note any latency/throughput or error inflection point]
+- State-accumulation drift signs: Y / N — [describe]
 
 **Free observations**:
 *(Note anything unexpected observed since the last checkpoint)*
@@ -217,15 +217,15 @@ Before starting the soak:
 ### Stability Summary
 
 Total crashes: [N]
-Total hangs: [N]
-Worst FPS observed: [N] fps at [checkpoint]
+Total hangs / unhandled rejections: [N]
+Worst p99 latency observed: [N] ms at [checkpoint]
 Performance degradation: stable / mild / severe
 
 ### Balance / Fatigue Summary
 
-Fun curve: [engaged throughout / fatigue onset at T+N / repetitive from start]
-Content exhaustion point: [never / at T+N / early]
-Difficulty arc: [appropriate / too easy throughout / difficulty spike at T+N]
+Load-handling curve: [stable throughout / degradation onset at T+N / degraded from start]
+State-accumulation point: [never / at T+N / early]
+Balance arc: [appropriate / too easy throughout / difficulty spike at T+N]
 
 ### Issues Found
 

@@ -1,26 +1,32 @@
-# Claude Code Game Studios -- Game Studio Agent Architecture
+# Game Server Studio -- Game Server Agent Architecture
 
-Indie game development managed through 49 coordinated Claude Code subagents.
-Each agent owns a specific domain, enforcing separation of concerns and quality.
+Authoritative game-server backend development managed through 24 coordinated
+Claude Code subagents. Each agent owns a specific domain, enforcing separation of
+concerns and quality. This project is **server-side only** — no client, UI, art,
+audio, or narrative production.
 
 ## Technology Stack
 
-- **Engine**: [CHOOSE: Godot 4 / Unity / Unreal Engine 5]
-- **Language**: [CHOOSE: GDScript / C# / C++ / Blueprint]
+- **Runtime**: Node.js 24 LTS (confirm via `/setup-engine`)
+- **Language**: TypeScript 5.7+ (strict mode)
+- **Transport**: [CHOOSE: ws / uWebSockets.js / socket.io / Colyseus]
+- **API**: [CHOOSE: Fastify / Express / Hono / gRPC]
+- **Datastore**: [CHOOSE durable: Postgres/MySQL] + [hot: Redis/KeyDB]
+- **DB Access**: [CHOOSE: Prisma / Drizzle / Kysely]
 - **Version Control**: Git with trunk-based development
-- **Build System**: [SPECIFY after choosing engine]
-- **Asset Pipeline**: [SPECIFY after choosing engine]
+- **Build/Deploy**: [SPECIFY — container orchestrator, process manager]
 
-> **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with
-> dedicated sub-specialists. Use the set matching your engine.
+> **Note**: Backend specialist agents cover the runtime (`nodejs-specialist`),
+> the API surface (`api-specialist`), persistence (`database-specialist`), and
+> server game logic (`gameplay-programmer`). Run `/setup-engine` to pin the stack.
 
 ## Project Structure
 
 @.claude/docs/directory-structure.md
 
-## Engine Version Reference
+## Runtime Version Reference
 
-@docs/engine-reference/godot/VERSION.md
+@docs/engine-reference/nodejs/VERSION.md
 
 ## Technical Preferences
 

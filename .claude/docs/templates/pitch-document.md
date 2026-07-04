@@ -74,25 +74,16 @@ technology enablers, cultural relevance.]
 
 ---
 
-## Visual Identity
+## Server & Technical Approach
 
-[Brief description of the art style, mood, and visual tone. Include reference
-images or mood board link if available.]
+[Brief description of the server-side architecture that makes this game possible:
+authority model, real-time transport, persistence, and scale target.]
 
-**Art Style**: [e.g., "Hand-painted 2D with dynamic lighting, inspired by
-Hollow Knight's atmosphere but with warmer colors"]
+**Multiplayer Model**: [e.g., "Server-authoritative, 64 players per match,
+dedicated regional shards with cross-region matchmaking"]
 
----
-
-## Audio Identity
-
-[Brief description of the sonic palette and musical direction.]
-
-**Music**: [e.g., "Adaptive orchestral with folk instruments, shifting based
-on biome and combat intensity"]
-
-**SFX**: [e.g., "Crunchy, satisfying impact sounds. Tactile feedback on every
-player action."]
+**Scale & Reliability**: [e.g., "Target 50k concurrent sessions, p99 tick under
+20ms, zero-downtime deploys"]
 
 ---
 
@@ -119,7 +110,7 @@ player action."]
 | Launch | [Date] | Release build |
 
 **Team Size**: [X people, roles]
-**Engine**: [Godot / Unity / Unreal]
+**Runtime**: [Node.js 24 LTS + TypeScript strict]
 **Estimated Budget**: [Range if applicable]
 
 ---
