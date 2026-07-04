@@ -89,12 +89,9 @@ Slash commands organized by phase. Type `/` in Claude Code to access any of them
 
 | Command | Purpose |
 |---------|---------|
-| `/release-checklist` | Generate and validate a pre-release checklist for the current build |
-| `/launch-checklist` | Complete launch readiness validation across all departments |
+| `/release-checklist` | Generate and validate a pre-deployment checklist for the current build |
 | `/changelog` | Auto-generate changelog from git commits and sprint data |
-| `/patch-notes` | Generate player-facing patch notes from git history and internal data |
 | `/hotfix` | Emergency fix workflow with audit trail, bypassing normal sprint process |
-| `/day-one-patch` | Prepare a focused day-one patch for known issues discovered after gold master but before or at public launch |
 
 ## Creative & Content
 
@@ -104,13 +101,7 @@ Slash commands organized by phase. Type `/` in Claude Code to access any of them
 | `/vertical-slice` | Pre-Production validation — production-quality end-to-end server loop before committing to Production (Phase 4) |
 | `/onboard` | Generate contextual onboarding document for a new contributor or agent |
 
-## Team Orchestration
-
-Coordinate multiple agents on a single feature area:
-
-| Command | Coordinates |
-|---------|-------------|
-| `/team-release` | devops-engineer + qa-tester + devops-engineer + technical-director |
-| `/team-polish` | nodejs-specialist + qa-tester + gameplay-programmer |
-| `/team-live-ops` | game-designer + game-designer + devops-engineer |
-| `/team-qa` | qa-tester + qa-tester + gameplay-programmer + technical-director |
+> **Note**: This is a lightweight, single-developer roster — there are no
+> multi-agent "team" orchestration skills. Coordinate specialists directly via the
+> feature loop (`/quick-design → /architecture-decision → /create-stories →
+> /dev-story → /code-review → /story-done`).

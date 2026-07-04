@@ -423,12 +423,12 @@ All Must Have stories are complete. QA sign-off is required before advancing.
 Run these in order:
 
 1. `/smoke-check sprint` — verify the critical path still works end-to-end
-2. `/team-qa sprint` — full QA cycle: test case execution, bug triage, sign-off report
+2. `/qa-plan sprint` — full QA cycle: test case execution, bug triage, sign-off report
 3. `/retrospective` — capture what went well, what didn't, and action items for the next sprint
 4. `/gate-check` — advance to the next phase once QA approves (only if advancing a phase)
 5. `/sprint-plan new` — plan the next sprint, incorporating velocity data and retrospective action items
 
-Do not run `/gate-check` until `/team-qa` returns APPROVED or APPROVED WITH CONDITIONS.
+Do not run `/gate-check` until `/qa-plan` returns APPROVED or APPROVED WITH CONDITIONS.
 ```
 
 If there are Should Have stories still unstarted, surface them alongside the close-out sequence so the user can choose: close the sprint now, or pull in more work first.
@@ -455,5 +455,5 @@ If no more stories are ready but Must Have stories are still In Progress (not Co
 ## Recommended Next Steps
 
 - Run `/story-readiness [next-story-path]` to validate the next story before starting implementation
-- If all Must Have stories are complete: run `/smoke-check sprint` → `/team-qa sprint` → `/gate-check`
+- If all Must Have stories are complete: run `/smoke-check sprint` → `/qa-plan sprint` → `/gate-check`
 - If tech debt was logged: track it via `/tech-debt` to keep the register current

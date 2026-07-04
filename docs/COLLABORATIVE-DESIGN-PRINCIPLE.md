@@ -558,10 +558,10 @@ Agents should be:
 
 ## 🎯 Applying This to Team Skills
 
-Team skills (like `/team-qa`) orchestrate multiple agents, but still collaborative:
+Team skills (like `/qa-plan`) orchestrate multiple agents, but still collaborative:
 
 ```
-User: "/team-qa 'grappling hook ability'"
+User: "/qa-plan 'grappling hook ability'"
 
 Skill (Coordinator):
 "I'll coordinate the QA team to validate the grappling hook feature end-to-end.

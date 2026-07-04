@@ -3,16 +3,16 @@
   <p align="center">
     Turn a single Claude Code session into a full game-server backend studio.
     <br />
-    10 agents. 61 skills. One coordinated AI team. Node.js / TypeScript, server-side only.
+    10 agents. 54 skills. One coordinated AI team. Node.js / TypeScript, server-side only.
   </p>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <a href=".claude/agents"><img src="https://img.shields.io/badge/agents-10-blueviolet" alt="10 Agents"></a>
-  <a href=".claude/skills"><img src="https://img.shields.io/badge/skills-61-green" alt="61 Skills"></a>
+  <a href=".claude/skills"><img src="https://img.shields.io/badge/skills-54-green" alt="54 Skills"></a>
   <a href=".claude/hooks"><img src="https://img.shields.io/badge/hooks-12-orange" alt="12 Hooks"></a>
-  <a href=".claude/rules"><img src="https://img.shields.io/badge/rules-11-red" alt="11 Rules"></a>
+  <a href=".claude/rules"><img src="https://img.shields.io/badge/rules-8-red" alt="8 Rules"></a>
   <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Built for Claude Code"></a>
 </p>
 
@@ -49,9 +49,9 @@ The result: you still make every decision, but now you have a team that asks the
 | Category | Count | Description |
 |----------|-------|-------------|
 | **Agents** | 10 | Specialized subagents across server design, backend programming, infra/DevOps, security, and QA |
-| **Skills** | 61 | Slash commands for every workflow phase (`/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, etc.) |
+| **Skills** | 54 | Slash commands for every workflow phase (`/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, etc.) |
 | **Hooks** | 12 | Automated validation on commits, pushes, config changes, session lifecycle, agent audit trail, and gap detection |
-| **Rules** | 11 | Path-scoped coding standards enforced when editing game logic, core runtime, AI, network, and API code |
+| **Rules** | 8 | Path-scoped coding standards enforced when editing game logic, core runtime, AI, network, and API code |
 | **Templates** | 30 | Document templates for GDDs (server systems), ADRs, sprint plans, economy models, test plans, and more |
 
 ## Studio Hierarchy
@@ -92,7 +92,7 @@ Pin the exact stack (API framework, datastore, ORM, validation lib) with `/setup
 
 ## Slash Commands
 
-Type `/` in Claude Code to access all 61 skills:
+Type `/` in Claude Code to access all 54 skills:
 
 **Onboarding & Navigation**
 `/start` `/help` `/project-stage-detect` `/setup-engine` `/adopt`
@@ -115,14 +115,11 @@ Type `/` in Claude Code to access all 61 skills:
 **Production**
 `/milestone-review` `/retrospective` `/bug-report` `/bug-triage` `/reverse-document`
 
-**Release**
-`/release-checklist` `/launch-checklist` `/changelog` `/patch-notes` `/hotfix` `/day-one-patch`
+**Release & Ops**
+`/release-checklist` `/changelog` `/hotfix`
 
 **Prototyping & Onboarding**
 `/prototype` `/vertical-slice` `/onboard`
-
-**Team Orchestration** (coordinate multiple agents on a single feature)
-`/team-release` `/team-polish` `/team-live-ops` `/team-qa`
 
 ## Getting Started
 
@@ -162,9 +159,9 @@ CLAUDE.md                           # Master configuration
 .claude/
   settings.json                     # Hooks, permissions, safety rules
   agents/                           # 10 agent definitions (markdown + YAML frontmatter)
-  skills/                           # 61 slash commands (subdirectory per skill)
+  skills/                           # 54 slash commands (subdirectory per skill)
   hooks/                            # 12 hook scripts (bash, cross-platform)
-  rules/                            # 11 path-scoped coding standards
+  rules/                            # 8 path-scoped coding standards
   statusline.sh                     # Status line script (context%, model, stage, epic breadcrumb)
   docs/
     workflow-catalog.yaml           # Pipeline definition (read by /help)

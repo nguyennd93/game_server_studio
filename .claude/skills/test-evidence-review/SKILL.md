@@ -17,7 +17,7 @@ A manual evidence doc that exists may lack the sign-offs required for closure.
 **Output:** Summary report (in conversation) + optional `production/qa/evidence-review-[date].md`
 
 **When to run:**
-- Before QA hand-off sign-off (`/team-qa` Phase 5)
+- Before QA hand-off sign-off (`/qa-plan` Phase 5)
 - On any story where test quality is in question
 - As part of milestone review for Logic and Integration story quality audit
 

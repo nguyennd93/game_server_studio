@@ -827,7 +827,7 @@ layers. A typical multi-system feature follows the same collaborative loop:
    `game/`, `net/`, and `persistence/`
 3. **Implementation** -- the relevant specialists implement their layer
 4. **Integration** -- gameplay-programmer wires everything together
-5. **Validation** -- run `/team-qa` (qa-tester + qa-tester) against acceptance criteria
+5. **Validation** -- run `/qa-plan` (qa-tester + qa-tester) against acceptance criteria
 6. **Report** -- coordinator summarizes status
 
 The coordination is collaborative, but **decision points stay with you**.
@@ -892,7 +892,7 @@ technical-debt reduction.
   tick latency,      and config for       extended-session         input validation,
   bottlenecks        broken progressions  stability                data exposure
 
-  /tech-debt  -->  /team-polish
+  /tech-debt  -->  /perf-profile
        |                |
        v                v
   Track and        Coordinated hardening pass:
@@ -953,7 +953,7 @@ missing tests, and outdated dependencies. Each item categorized and prioritized.
 ### Step 6.6: Coordinated Hardening Pass
 
 ```
-/team-polish "matchmaking service"
+/perf-profile "matchmaking service"
 ```
 
 Coordinates specialists in parallel to bring an area to release quality:
@@ -973,7 +973,7 @@ You set priorities; the team executes with your approval at each step.
 **Requirements to pass:**
 
 - Load and soak evidence exists (target ceiling sustained, no leaks)
-- Coordinated hardening pass completed (`/team-polish`)
+- Coordinated hardening pass completed (`/perf-profile`)
 - No blocking performance issues (throughput/latency within budget)
 - Security audit completed with no critical findings open
 
@@ -988,14 +988,14 @@ The server is hardened, tested, and ready. Now you deploy it.
 ### Phase 7 Pipeline
 
 ```
-/release-checklist  -->  /launch-checklist  -->  /team-release
+/release-checklist  -->  /release-checklist  -->  /release-checklist
         |                       |                      |
         v                       v                      v
   Pre-release             Full cross-discipline    Coordinate:
   validation across       validation (Go/No-Go     build, QA sign-off,
   build, migrations,      per discipline)          deploy, cutover
   infra, security
-                    Also: /changelog, /patch-notes, /hotfix
+                    Also: /changelog, /changelog, /hotfix
 ```
 
 ### Step 7.1: Release Checklist
@@ -1016,7 +1016,7 @@ Generates a comprehensive pre-release checklist covering:
 ### Step 7.2: Launch Readiness (Full Validation)
 
 ```
-/launch-checklist
+/release-checklist
 ```
 
 Complete cross-discipline validation:
@@ -1039,7 +1039,7 @@ Each item gets a **Go / No-Go** status. All must be Go to ship.
 ### Step 7.3: Generate Player-Facing Content
 
 ```
-/patch-notes v1.0.0
+/changelog v1.0.0
 ```
 
 Generates player-friendly patch notes from git history and sprint data.
@@ -1054,7 +1054,7 @@ Generates an internal changelog (more technical, for the team).
 ### Step 7.4: Coordinate the Release
 
 ```
-/team-release
+/release-checklist
 ```
 
 Coordinates devops-engineer, QA, and DevOps through:
@@ -1437,11 +1437,11 @@ conflicts go to `technical-director`. Scope conflicts go to `technical-director`
 | Command | Purpose | Phase |
 |---------|---------|-------|
 | `/release-checklist` | Pre-release validation | 7 |
-| `/launch-checklist` | Full cross-discipline launch readiness | 7 |
+| `/release-checklist` | Full cross-discipline launch readiness | 7 |
 | `/changelog` | Auto-generate internal changelog | 7 |
-| `/patch-notes` | Player-facing patch notes | 7 |
+| `/changelog` | Player-facing patch notes | 7 |
 | `/hotfix` | Emergency fix workflow | 7+ |
-| `/day-one-patch` | Scoped patch for issues found after gold master | 7+ |
+| `/hotfix` | Scoped patch for issues found after gold master | 7+ |
 
 #### Prototyping & Validation (2)
 
@@ -1454,10 +1454,10 @@ conflicts go to `technical-director`. Scope conflicts go to `technical-director`
 
 | Command | Purpose | Phase |
 |---------|---------|-------|
-| `/team-polish` | Coordinated hardening: perf + persistence + security + QA | 6 |
-| `/team-release` | Release coordination: build + QA + deployment | 7 |
-| `/team-live-ops` | Live-ops planning: seasonal events, battle pass, retention | 7+ |
-| `/team-qa` | Full QA cycle: strategy, execution, coverage, sign-off | 6-7 |
+| `/perf-profile` | Coordinated hardening: perf + persistence + security + QA | 6 |
+| `/release-checklist` | Release coordination: build + QA + deployment | 7 |
+| `/sprint-plan` | Live-ops planning: seasonal events, battle pass, retention | 7+ |
+| `/qa-plan` | Full QA cycle: strategy, execution, coverage, sign-off | 6-7 |
 
 ---
 
@@ -1498,7 +1498,7 @@ conflicts go to `technical-director`. Scope conflicts go to `technical-director`
 3. /propagate-design-change if modifying existing GDDs
 4. /estimate for effort and risk
 5. Coordinate specialists via technical-director + lead-programmer (Step 5.5)
-6. /team-qa to validate the integrated feature
+6. /qa-plan to validate the integrated feature
 7. /story-done when complete
 8. /balance-check if it affects game balance
 ```
@@ -1544,9 +1544,9 @@ conflicts go to `technical-director`. Scope conflicts go to `technical-director`
 2. /tech-debt (decide what's acceptable at launch)
 3. /security-audit (final security pass)
 4. /release-checklist v1.0.0
-5. /launch-checklist (full cross-discipline validation)
-6. /team-release (coordinate the release)
-7. /patch-notes and /changelog
+5. /release-checklist (full cross-discipline validation)
+6. /release-checklist (coordinate the release)
+7. /changelog and /changelog
 8. Deploy (staging → production, migrations with rollback ready)
 9. /hotfix if anything breaks post-launch
 10. Post-mortem after launch stabilizes
@@ -1569,8 +1569,8 @@ conflicts go to `technical-director`. Scope conflicts go to `technical-director`
    Agents reference GDDs constantly.
 
 2. **Use team skills for coordinated passes.** Do not try to manually
-   coordinate 4 agents yourself for hardening or release -- let `/team-polish`,
-   `/team-qa`, and `/team-release` handle the orchestration.
+   coordinate 4 agents yourself for hardening or release -- let `/perf-profile`,
+   `/qa-plan`, and `/release-checklist` handle the orchestration.
 
 3. **Trust the rules system.** When a rule flags something in your code, fix
    it. The rules encode hard-won server-development wisdom (data-driven values,

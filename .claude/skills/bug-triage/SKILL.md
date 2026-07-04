@@ -18,7 +18,7 @@ ensures no critical bug is lost between sprints.
 
 **When to run:**
 - Sprint start — assign open bugs to the new sprint or backlog
-- After `/team-qa` completes and new bugs have been filed
+- After `/qa-plan` completes and new bugs have been filed
 - When the bug count crosses 10+ open items
 
 ---

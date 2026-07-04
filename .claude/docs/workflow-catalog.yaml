@@ -257,12 +257,6 @@ phases:
         repeatable: true
         description: "Post-sprint review to capture what worked and what to change. Run at the end of each sprint, before planning the next."
 
-      - id: team-feature
-        name: "Team Orchestration (optional)"
-        required: false
-        repeatable: true
-        description: "Coordinate multiple agents on a complex feature. Use: /team-live-ops, /team-qa, /team-polish. Run when a feature spans multiple agent domains."
-
       - id: scope-check
         name: "Scope Check"
         command: /scope-check
@@ -305,12 +299,6 @@ phases:
           min_count: 3
         description: "Cover: sustained concurrency, peak load, and long-running stability (slow leaks, drift)"
 
-      - id: team-polish
-        name: "Polish Team Pass"
-        command: /team-polish
-        required: true
-        description: "Coordinated polish pass across performance, database, runtime, and QA"
-
   release:
     label: "Release"
     description: "Launch preparation, certification, and ship"
@@ -322,20 +310,8 @@ phases:
         required: true
         description: "Pre-release validation across all departments: code, content, store, legal"
 
-      - id: patch-notes
-        name: "Patch Notes"
-        command: /patch-notes
-        required: false
-        description: "Generate player-facing patch notes from git history and sprint data"
-
       - id: changelog
         name: "Changelog"
         command: /changelog
         required: false
         description: "Auto-generate internal changelog from commits, sprints, and design docs"
-
-      - id: launch-checklist
-        name: "Launch Checklist"
-        command: /launch-checklist
-        required: true
-        description: "Final launch readiness — last gate before shipping to players"

@@ -114,12 +114,12 @@ After approvals, determine the QA scope required before deploying the hotfix. Sp
 - The regression test results from Phase 5
 - A list of all systems that touch the changed files (use Grep to find callers)
 
-Ask qa-tester: **Is a full smoke check sufficient, or does this fix require a targeted team-qa pass?**
+Ask qa-tester: **Is a full smoke check sufficient, or does this fix require a targeted qa-plan pass?**
 
 Apply the verdict:
 - **Smoke check sufficient** — run `/smoke-check` against the hotfix build. If PASS, proceed to Phase 6.
-- **Targeted QA pass required** — run `/team-qa [affected-system]` scoped to the changed system only. If QA returns APPROVED or APPROVED WITH CONDITIONS, proceed to Phase 6.
-- **Full QA required** — S1 fixes that touch core systems may require a full `/team-qa sprint`. This delays deployment but prevents a bad patch.
+- **Targeted QA pass required** — run `/qa-plan [affected-system]` scoped to the changed system only. If QA returns APPROVED or APPROVED WITH CONDITIONS, proceed to Phase 6.
+- **Full QA required** — S1 fixes that touch core systems may require a full `/qa-plan sprint`. This delays deployment but prevents a bad patch.
 
 Do not skip this gate. A hotfix that breaks something else is worse than the original bug.
 
@@ -176,5 +176,5 @@ Use `AskUserQuestion`:
 - Prompt: "Hotfix complete. What's the next step?"
 - Options:
   - `[A] Run /smoke-check to verify the fix`
-  - `[B] Run /patch-notes to document this hotfix`
+  - `[B] Run /changelog to document this hotfix`
   - `[C] Stop here`

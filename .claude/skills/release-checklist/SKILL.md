@@ -154,4 +154,4 @@ If yes, write the file, creating the directory if needed.
 ## Phase 6: Next Steps
 
 - Run `/gate-check` for a formal phase gate verdict before proceeding to release.
-- Coordinate final sign-offs via `/team-release`.
+- Coordinate final sign-offs via `/release-checklist`.

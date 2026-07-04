@@ -22,7 +22,7 @@ drives implementation to completion — including writing the test.
 /story-done [path]        ← verify and close it
 ```
 
-**After all sprint stories are done:** run `/team-qa sprint` to execute the full QA cycle and get a sign-off verdict before advancing the project stage.
+**After all sprint stories are done:** run `/qa-plan sprint` to execute the full QA cycle and get a sign-off verdict before advancing the project stage.
 
 **Output:** Source code + test file in the project's `src/` and `tests/` directories.
 
@@ -322,4 +322,4 @@ Common blockers:
 
 - Run `/code-review [file1] [file2]` to review the implementation before closing the story
 - Run `/story-done [story-path]` to verify acceptance criteria and mark the story complete
-- After all sprint stories are done: run `/team-qa sprint` for the full QA cycle before advancing the project stage
+- After all sprint stories are done: run `/qa-plan sprint` for the full QA cycle before advancing the project stage
